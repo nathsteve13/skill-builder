@@ -20,6 +20,7 @@ Format for `evals/<name>.md`:
 
 ## Results
 | Date | Pass | Notes |
+|------|------|-------|
 ```
 
 ## 2. Run the checks

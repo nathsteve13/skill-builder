@@ -21,6 +21,7 @@
 
 ## Results
 | Date | Pass | Notes |
+|------|------|-------|
 | 2026-08-10 | 11/11 (trigger review) | Description-only judgment, adversarial. #10 is the riskiest lookalike ("skills" keyword); description's "Do NOT use for normal coding work" plus trigger phrases anchored to "create/build/make a skill" keep it out. Live trials (fresh sessions, 3–5 runs) not yet executed. |
 | 2026-08-10 | 12/12 (trigger review) | Added #12 after ground-truth rule (Phase 2 step 5) and data-sources.md were added. Grounding behavior itself needs a live trial to be truly verified. |
 | 2026-08-10 | 15/15 (trigger review) | Added #13–15 after the grilling upgrade (frontier rounds, facts-not-questions, defend-or-yield). #13/#14 trigger cleanly (create/build a skill). #15 is behavior-only (no trigger surface). All three behaviors still need a live trial. |
