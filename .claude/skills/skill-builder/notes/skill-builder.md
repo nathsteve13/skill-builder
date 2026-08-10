@@ -27,6 +27,14 @@ Source: mattpocock's grilling family (`grilling` = frontier interview engine; `g
 - Evals #13–15 added; trigger review 15/15.
 - Incident: .claude/GLOSSARY.md was found deleted mid-session (existed earlier same day); restored verbatim with one fix — container name updated to `nathanagents-neo4j-1` after the compose project rename. If Nathan deleted it deliberately, remove it again plus the two references in SKILL.md.
 
+## Update 2026-08-10 (night): refinement loop, invocation choice, pruning triad
+Sources: Barry Zhang & Mahesh Murag "Don't Build Agents, Build Skills Instead" (refinement vision) and Matt Pocock "Building Great Agent Skills: The Missing Manual" (trigger/structure/steering/pruning checklist).
+- New "Refining an existing skill" loop in SKILL.md: eval-first, trigger-first diagnosis, small grill, smallest fix + full regression re-run, pruning visit, inline note. Fixes the gap where the description promised "improve an existing skill" but the workflow only knew how to build from zero.
+- Phase 2 step 1 now decides invocation mode (model-invoked vs `disable-model-invocation: true`); template frontmatter documents the option. Pocock's position adopted: user-invoked for heavyweight/unreliable-trigger skills.
+- No-op pass widened to Pocock's pruning triad (duplication, sediment, no-ops) in SKILL.md step 7 and fundamentals #4; Phase 0's "ask about anything unclear" removed as duplication of the Grill.
+- NOT adopted (out of approved scope): "leading words" steering in the template — candidate for a future refinement visit.
+- Eval #16 added (refine path); trigger review 16/16. Live trial still pending for all post-trigger behaviors.
+
 ## Recorded objections
 - None yet.
 

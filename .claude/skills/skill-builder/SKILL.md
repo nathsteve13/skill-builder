@@ -24,7 +24,7 @@ The input is the user's idea — a markdown doc, or explained in chat. Both are 
 ## Workflow
 
 ### Phase 0 — Intake
-Read the idea fully. Restate it in your own words in 3–5 sentences. Ask about anything unclear. Do not continue until the user confirms your restatement is right.
+Read the idea fully. Restate it in your own words in 3–5 sentences. Do not continue until the user confirms your restatement is right. Unclear points are not asked here — they become Grill questions.
 
 ### Phase 1 — Grill the idea
 Read `references/fundamentals.md` now. Model the skill design as a **design tree**: every decision branches into the decisions that hang off it. These three questions are mandatory root nodes:
@@ -45,13 +45,13 @@ The grill is done when the frontier is empty. A recommendation to stop building 
 
 ### Phase 2 — Design
 Use `references/skill-template.md`. Decide in this order:
-1. **Description first** — it is the trigger, and 50%+ of skill failures are trigger failures. Write it in the words the user would actually type, not technical terms. Always include: what it does, when to use it, when NOT to use it.
+1. **Description first** — it is the trigger, and 50%+ of skill failures are trigger failures. Decide the invocation mode with the user: model-invoked (default — fires from the description) or user-invoked (`disable-model-invocation: true` — only `/name` starts it). Choose user-invoked for heavyweight workflows and for skills whose trigger words would be unreliable; reliability beats automation there. Then write the description in the words the user would actually type, not technical terms. Always include: what it does, when to use it, when NOT to use it.
 2. **Directives, not passive info** — every instruction as a command ("Always X", "Never Y"). Rewrite anything shaped like "X is recommended".
 3. **Freedom level** — fixed step-by-step workflow → script or numbered checklist. Judgment work → prose directives. State which you chose and why.
 4. **Expectation layer** — detailed examples, specs, and "what good looks like" go into the new skill's `references/` files, not its SKILL.md body. The skill then compares the current situation against that documented expectation.
 5. **Ground truth** — if the new skill will query or act on a live system (knowledge graph, database, API), read `references/data-sources.md` and prove every query, schema assumption, and action against the real system NOW, before any skill file exists. Only proven directives go into the skill. If the system is unreachable, stop and tell the user — never write directives from imagination.
 6. **Vocabulary** — check every term the new skill uses against `.claude/GLOSSARY.md`. If a term conflicts with a settled entry, call it out and resolve it with the user. When a new term crystallizes, add it to the glossary right then (follow its existing format, including the _Avoid_ line).
-7. **No-op pass** — for each line ask: "if I delete this, does the output change?" If no, delete it.
+7. **Pruning pass** — three deletions, in order: **duplication** (a concept stated twice — keep one source of truth), **sediment** (material about decisions or systems that no longer exist), **no-ops** (for each line ask: "if I delete this, does the output change?" If no, delete it).
 
 ### Phase 3 — Closing gate, then align
 Before presenting the design, run the **closing gate**: list every question, finding, and assumption from the session with an explicit disposition — **resolved**, **logged fact**, or **carried assumption** (carried assumptions go into the notes). An empty frontier means "no more questions from the tree we built" — it does not mean "the scope is complete"; the gate checks both.
@@ -65,3 +65,14 @@ Read `references/eval-guide.md`. Write ~10 test prompts (positive AND negative) 
 
 ### Phase 6 — Final sweep
 The notes in `notes/<name>.md` were written inline as decisions settled (rule 6). Now sweep them: confirm every carried assumption and recorded objection is present, then add the retirement condition — what future base-model behavior would make the skill unnecessary. Re-run the evals with the skill unloaded now and then; if they pass anyway, tell the user to retire the skill.
+
+## Refining an existing skill
+
+When the input is a failure report or improvement request for an already-built skill, do NOT restart the six phases. Run this loop instead:
+
+1. **Eval first.** Capture the failing prompt (or the desired new behavior) as a new case in `evals/<name>.md` BEFORE touching the skill. A fix without a failing eval is a guess.
+2. **Diagnose the trigger first** — 50%+ of failures live in the description. Only then look at the directives.
+3. **Grill the fix** — a small design tree covering only the decisions this fix opens. Same rules: recommendations committed, facts looked up, decisions to the user.
+4. **Smallest fix that flips the new eval.** Re-run the FULL eval set for that skill — a fix that breaks an old case is a regression, not a fix.
+5. **Prune while you're there.** Run the pruning pass (duplication, sediment, no-ops) on the whole skill — refinement visits are when sediment gets caught.
+6. **Note it inline** in `notes/<name>.md`: what failed, what changed, which eval now guards it.

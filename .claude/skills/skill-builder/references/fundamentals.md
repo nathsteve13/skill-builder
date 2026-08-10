@@ -17,9 +17,12 @@ The type decides how you write it (capability = facts + procedures; preference =
 
 Models follow commands, not implications. "Always use X" works; "X is recommended" gets ignored. Every line in the skill body must be an instruction.
 
-## 4. No-ops are forbidden
+## 4. Prune: duplication, sediment, no-ops
 
-If deleting a line does not change the output, the line is a no-op: it burns context and adds nothing. Delete it. This also applies at skill level — if the base model already behaves this way, the whole skill is a no-op.
+Three deletions keep a skill alive (Pocock's pruning triad):
+- **Duplication**: a concept stated in two places drifts into two versions. Keep one source of truth.
+- **Sediment**: material that accumulated across edits but describes decisions or systems that no longer exist. Refinement visits are when it gets caught.
+- **No-ops**: if deleting a line does not change the output, it burns context and adds nothing. Delete it. This also applies at skill level — if the base model already behaves this way, the whole skill is a no-op.
 
 ## 5. Right level of freedom
 

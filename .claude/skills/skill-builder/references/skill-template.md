@@ -25,6 +25,9 @@ description: >
   Use when <the exact words the user would type — quote 3-6 real trigger phrases>,
   or invokes /<name>.
   Do NOT use for <the nearest requests that look similar but must not trigger it>.
+# Optional — makes the skill user-invoked only (/<name>); the model never auto-triggers it.
+# Choose for heavyweight workflows or unreliable trigger words: reliability beats automation.
+# disable-model-invocation: true
 ---
 
 <One sentence: what this skill makes the agent do.>
