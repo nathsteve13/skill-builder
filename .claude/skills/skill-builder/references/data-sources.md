@@ -1,6 +1,10 @@
 # Nathan's live data sources
 
-Skills built for this project usually explore or act on these systems. Prove every query against them BEFORE writing skill files. Schema snapshots below are from 2026-08-10 — always re-check at design time; the data changes.
+Skills built for this project usually explore or act on these systems. Prove every query against them BEFORE writing skill files.
+
+**This file holds only this machine's answers.** The portable procedure for discovering, probing, and surveying whatever sources a project has lives in `grounding.md`. Replace this file wholesale when adopting the skill elsewhere; the procedure survives that.
+
+Everything below is a claim to verify, never current fact. Phase 0 re-probes and rewrites the snapshot section with the day's observed values.
 
 ## Services (docker-compose.yml, profile `research`)
 
@@ -23,7 +27,10 @@ Volumes are external: main KG on `tradingagents_neo4j_data`; state + postgres on
 
 Never invent a third path (curl to :7474, ad-hoc drivers) — these two are proven.
 
-## Schema snapshot (2026-08-10)
+## Schema snapshot (2026-08-10 — UNVERIFIED since; probe before use)
+
+Re-probed 2026-08-11: all three containers `Exited (255)`, bolt refused the connection, and no `postgres-research` tools registered in the session. The counts below could not be refreshed and were left as-is rather than rewritten from memory. Treat every number here as a claim until a probe returns.
+
 
 Main KG: ~1,350 nodes, all labeled `Entity` plus a subtype label — Concept (577), Action (148), Actor (121), Computeunit (119), Metric (111), Terminal (75), Mechanism (45), Equilibrium (41), Playertype (32), Instrument (28), Subcondition (24), Event (21), Strategy (10). ~2,400 relationships: COMPONENT_OF (1210), REQUIRES (345), CONTROLS (197), DRIVES (192), AFFECTS (158), YIELDS (111), ASSIGNS_PROBABILITY (76), COMBINES_INTO (48), RESPONDS_TO (44), TRANSMITS_VIA (35), HAS_TYPE (32), TRIGGERS (28), PEGS_TO (1).
 

@@ -47,6 +47,20 @@ The SKILL.md body stays lean and directive. Detailed expectations — examples, 
 9. Graduate evals — once a capability eval hits ~100%, keep it as a regression test.
 10. Detect retirement — run evals with the skill unloaded; if they still pass, the base model absorbed the value. Retire the skill.
 
+Measured on a large public corpus: skills lift performance ~15% on average, human-written skills beat machine-written ones, and machine-written skills can score **net negative**. A skill-generating workflow therefore never ships its own output unreviewed — that is what the Phase 3 gate is for, and why it is the one gate that cannot be skipped.
+
 ## 8. Build only when impact is high
 
-A skill that rarely fires or saves seconds has negative value — its description costs tokens in every session forever. If impact is low, the correct recommendation is: do not build it.
+A skill that rarely fires or saves seconds has negative value — its description costs tokens in every session forever, and a loaded library of marginal skills measurably degrades the agent that carries it. A marginal skill is worse than neutral, not merely wasted. Judge impact on four things: does it fire often; does the value justify the tokens the work will cost; is there a bottleneck in the trajectory that will multiply cost and latency; and what does a wrong output cost, weighed against how easily anyone would notice. High cost plus hard discovery means narrow the scope or add a human gate. If impact is low, the correct recommendation is: do not build it.
+
+## 9. Every skill declares its contract
+
+A skill is judged on what it hands back. An idea that cannot say what the user will be holding when it finishes is not ready to build, and a skill whose output shape is unwritten produces a different shape every run — the most common form of "it did the work, but not what I wanted". This matters most exactly where it is hardest to notice: when *you* use a skill and it misfires you re-prompt it, but a skill attached to an agent has nobody in that loop, so the description and the contract carry the whole load alone.
+
+Judge every draft on four things: what input it requires and what a missing piece does; what it emits, exactly; every value it emits drawn from a fixed set and enumerated; and one mechanical check it runs on its own output before emitting. The contract lives in the SKILL.md body, because the body loads whenever the skill activates while `references/` files load only if something opens them. A self-check catches shape, never correctness — the context that produced an answer cannot grade it. How to write one: `io-contract.md`.
+
+## 10. The second axis: horizon
+
+Type (§1) decides how a skill is written. **Horizon** decides how much scaffolding it needs: `one-shot` (finishes inside one response), `session-persistent` (stays active across the turns of one session, nothing on disk), `multi-session` (the work outlives the session). Long runs fail for three reasons: context is lost, compacted, or rotted; planning collapses into one half-finished attempt; and the model grades its own unfinished work generously.
+
+So judge a `multi-session` skill on state held on disk in a structured ledger, a resume procedure that reads it, one unit of work per cycle, bounded cycles with named terminal states, enumerated stop conditions, and verification that is either mechanical or done by a context that never saw the reasoning. Judge a `one-shot` skill on the opposite: none of that is present. Scaffolding a skill that does not need it is a no-op (§4), not robustness. How to build it: `long-run.md`.
