@@ -19,7 +19,7 @@ The input is the user's idea — a markdown doc, or explained in chat. Both are 
 3. **Defend-or-yield.** If the user pushes back with no new facts — repeats their claim, or just says "are you sure?" — hold your position and restate your strongest evidence, shorter. If the user's answer reverses a recommendation of yours that was backed by a cited fact (codebase check, knowledge graph, database, glossary, notes), challenge it exactly once before recording the override. If your recommendation was bare preference with no evidence behind it, accept the reversal immediately — no challenge. When you change position, say exactly what changed your mind.
 4. **The user makes the final call.** If you still disagree after the challenge, follow their decision AND write your objection into the notes so it is on record.
 5. **Cover the full scope.** Walk every phase below in order and say which phase you are in. Never skip a phase because the user seems in a hurry.
-6. **Capture inline.** The moment a decision settles — in any phase — append it to `notes/<name>.md` in this skill's directory. Never batch notes for the end of the session.
+6. **Capture inline.** The moment a decision settles — in any phase — append it to `.claude/skills-meta/notes/<name>.md`. Never batch notes for the end of the session.
 
 ## Workflow
 
@@ -61,18 +61,18 @@ Then present the full design: description, file structure, key directives, and e
 Write the new skill's files under `.claude/skills/<name>/`.
 
 ### Phase 5 — Test
-Read `references/eval-guide.md`. Write ~10 test prompts (positive AND negative) to `evals/<name>.md` inside THIS skill's directory — never inside the new skill. Run the checks. For live-system skills, re-run the proven queries from Phase 2 step 5 against the real system as part of the evals. Fix failures and re-check. Report results honestly, including any failure you could not fix.
+Read `references/eval-guide.md`. Write ~10 test prompts (positive AND negative) to `.claude/skills-meta/evals/<name>.md` — never inside the new skill, and never inside skill-builder. Run the checks. For live-system skills, re-run the proven queries from Phase 2 step 5 against the real system as part of the evals. Fix failures and re-check. Report results honestly, including any failure you could not fix.
 
 ### Phase 6 — Final sweep
-The notes in `notes/<name>.md` were written inline as decisions settled (rule 6). Now sweep them: confirm every carried assumption and recorded objection is present, then add the retirement condition — what future base-model behavior would make the skill unnecessary. Re-run the evals with the skill unloaded now and then; if they pass anyway, tell the user to retire the skill.
+The notes in `.claude/skills-meta/notes/<name>.md` were written inline as decisions settled (rule 6). Now sweep them: confirm every carried assumption and recorded objection is present, then add the retirement condition — what future base-model behavior would make the skill unnecessary. Re-run the evals with the skill unloaded now and then; if they pass anyway, tell the user to retire the skill.
 
 ## Refining an existing skill
 
 When the input is a failure report or improvement request for an already-built skill, do NOT restart the six phases. Run this loop instead:
 
-1. **Eval first.** Capture the failing prompt (or the desired new behavior) as a new case in `evals/<name>.md` BEFORE touching the skill. A fix without a failing eval is a guess.
+1. **Eval first.** Capture the failing prompt (or the desired new behavior) as a new case in `.claude/skills-meta/evals/<name>.md` BEFORE touching the skill. A fix without a failing eval is a guess.
 2. **Diagnose the trigger first** — 50%+ of failures live in the description. Only then look at the directives.
 3. **Grill the fix** — a small design tree covering only the decisions this fix opens. Same rules: recommendations committed, facts looked up, decisions to the user.
 4. **Smallest fix that flips the new eval.** Re-run the FULL eval set for that skill — a fix that breaks an old case is a regression, not a fix.
 5. **Prune while you're there.** Run the pruning pass (duplication, sediment, no-ops) on the whole skill — refinement visits are when sediment gets caught.
-6. **Note it inline** in `notes/<name>.md`: what failed, what changed, which eval now guards it.
+6. **Note it inline** in `.claude/skills-meta/notes/<name>.md`: what failed, what changed, which eval now guards it.

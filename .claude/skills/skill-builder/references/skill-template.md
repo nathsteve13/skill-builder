@@ -13,7 +13,7 @@
 
 Do NOT create `references/` or `scripts/` when SKILL.md alone is enough. Empty structure is a no-op.
 
-Test prompts and design notes do NOT go in the new skill. They live in skill-builder's own `evals/<name>.md` and `notes/<name>.md`.
+Test prompts and design notes do NOT go in the new skill, and not in skill-builder either — both stay clean and shareable. They live in `.claude/skills-meta/evals/<name>.md` and `.claude/skills-meta/notes/<name>.md`.
 
 ## SKILL.md skeleton
 

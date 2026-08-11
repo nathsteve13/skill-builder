@@ -10,7 +10,7 @@ Invoke it with `/skill-builder` (or just say "let's create a new skill"). Input 
 2. **Grill** — interviews you in rounds. The design is modeled as a *design tree*; each round asks every question whose prerequisites are already settled, numbered, and each question comes with the AI's own committed recommendation. Facts (anything findable in the repo, databases, or web) are looked up automatically — only real *decisions* are asked of you. Recommending **not** to build the skill is a valid outcome.
 3. **Design** — description first (the trigger is where most skills fail), directives instead of passive info, the right freedom level (script vs prose), detailed expectations in `references/` files, a vocabulary check against the project glossary, and a no-op pass that deletes every line that doesn't change behavior.
 4. **Align** — a closing gate lists every question and assumption with an explicit disposition, then the full design is presented for your explicit OK. This is the only approval gate.
-5. **Build & Test** — writes the skill files, then tests them with ~10 positive *and* negative prompts. Test prompts live in skill-builder's own `evals/` folder — never inside the new skill — so any skill can be re-tested later for regressions or retirement.
+5. **Build & Test** — writes the skill files, then tests them with ~10 positive *and* negative prompts. Test prompts live in `.claude/skills-meta/evals/` — outside every skill folder — so skills stay clean and shareable, and any skill can be re-tested later for regressions or retirement.
 6. **Record** — decisions, objections, and a retirement condition go into `notes/`.
 
 Two behaviors make it different from a typical AI assistant:
@@ -33,13 +33,14 @@ Nothing in the workflow itself depends on Neo4j or Postgres. The rule that matte
 ## Layout
 
 ```
-.claude/              # settled vocabulary shared by all skills
+.claude/
   skills/
     skill-builder/
       SKILL.md                    # the workflow + behavior rules
       references/                 # fundamentals, template, eval guide, data sources
-      evals/<skill>.md            # test prompts + results, one file per built skill
-      notes/<skill>.md            # decisions, objections, retirement conditions
+  skills-meta/                    # maintenance data, outside every skill package
+    evals/<skill>.md              # test prompts + results, one file per built skill
+    notes/<skill>.md              # decisions, objections, retirement conditions
 ```
 
 ## Credits

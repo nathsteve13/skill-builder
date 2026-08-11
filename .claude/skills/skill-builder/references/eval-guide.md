@@ -1,6 +1,6 @@
 # How to test a new skill
 
-Testing happens in Phase 5, after building. The test prompts are stored in `evals/<name>.md` inside skill-builder — never inside the new skill — so skill-builder can re-test any skill later (regression and retirement checks).
+Testing happens in Phase 5, after building. The test prompts are stored in `.claude/skills-meta/evals/<name>.md` — outside every skill folder, so skills stay clean and shareable while skill-builder can still re-test any skill later (regression and retirement checks). Exception: when a skill is published outside this repo, copy its eval set into the skill (`<skill>/evals.md`) so it ships with its proof; the master copy stays in skills-meta.
 
 ## 1. Write the prompt set (~10 prompts)
 
