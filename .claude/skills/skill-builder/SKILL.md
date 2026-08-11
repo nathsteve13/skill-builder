@@ -30,7 +30,7 @@ You help the user turn an idea into a well-built skill. Discussion comes before 
 ### Phase 0 — Intake and ground
 1. **Read** the idea fully.
 2. **Scope the survey** — name the context sources the idea could plausibly touch. Touches none → write `Grounding: none required` to the notes and go to step 4.
-3. **Survey** — read `references/grounding.md` and run its procedure. Dispatch three probes in parallel: the **environment** (discover each in-scope source, probe it to one of the four states, and survey its structure when it is live), the **repo** (what already exists that the idea touches — skills, scripts, specs), and the **notes** (prior settled decisions bearing on this idea, so the Grill does not re-litigate them).
+3. **Survey** — read `references/grounding.md` and run its procedure. Dispatch three probes in parallel: the **environment** (discover each in-scope source, probe it to one of the five states, and survey its structure when it is live), the **repo** (what already exists that the idea touches — skills, scripts, specs), and the **notes** (prior settled decisions bearing on this idea, so the Grill does not re-litigate them).
 4. **Restate the idea and the grounding** in 3–5 sentences plus the findings: what exists, what is unreachable, what already does part of the job. Do not continue until the user confirms the restatement is right. Unclear points are not asked here — they become Grill questions.
 
 ### Phase 1 — Grill the idea
@@ -44,7 +44,7 @@ Read `references/fundamentals.md` now. Model the skill design as a **design tree
 Three rules make the interview worth having, and all three depend on Phase 0's survey:
 - Every recommendation **cites a grounding fact** where one exists. An uncited recommendation, when a citation was available, is a failure.
 - Every root node **names one way the grounding complicates or contradicts the idea.** Nothing contradicts it → say so explicitly.
-- Grounding findings are **logged facts, never questions.** Facts you found are not the user's to answer. An in-scope source that probed `down`, `unregistered`, or `absent` is the exception: what to do about it is a decision, so it becomes a question.
+- Grounding findings are **logged facts, never questions.** Facts you found are not the user's to answer. An in-scope source that probed anything other than `live` is the exception: what to do about it is a decision, so it becomes a question. Report a blocked write the moment you hit it, not at the end — a build whose state file cannot be written cannot resume.
 
 Work the tree in **rounds**. Each round, ask the ENTIRE **frontier** — every question whose prerequisites are already settled — numbered, each with your committed recommendation:
 

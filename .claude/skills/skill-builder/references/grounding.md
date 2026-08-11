@@ -19,16 +19,19 @@ Four sources, in this order. Later sources correct earlier ones.
 3. **Declared services** — the container compose file, the environment file, or this project's equivalent.
 4. **What actually registered this session.** Declared is not loaded. Compare the tools you actually hold against step 2's list.
 
-## 3. Probe every in-scope source to one of four states
+## 3. Probe every in-scope source to one of five states
 
 | State | Means | The fix |
 |---|---|---|
 | `live` | A tool exists and a real query returned | none — survey its structure |
 | `down` | Declared and registered, service refuses the connection | start the service; quote the verbatim error and the documented start command |
 | `unregistered` | Declared, but no tool for it exists this session | restart the session and approve the server; check that server's own install |
+| `unreadable` | Exists, but this session was denied access | ask the user to grant the path or tool; until granted it is a carried assumption, never a finding |
 | `absent` | Not declared anywhere | the idea assumes a source this project does not have — a Grill question, not a fix |
 
-Report the state, never a boolean. `down` and `unregistered` take different fixes, so collapsing them hides which one applies.
+Report the state, never a boolean. All five take different fixes, so collapsing them hides which one applies — a stopped service, an unloaded tool server, and a denied permission look identical from the outside and are repaired in three different places.
+
+Report a blocked write the same way, and report it when you hit it rather than at the end. A build whose state file cannot be written is a build that cannot resume, and the user needs that fact while there is still time to grant the path.
 
 ## 4. Survey structure by kind of store
 
@@ -48,14 +51,14 @@ Read-only queries only. A survey never writes.
 
 A source probed `live` and the manifest carries a dated snapshot → rewrite that snapshot section with today's date and the values you observed. This is the only thing that stops a manifest decaying into fiction.
 
-A source probed `down`, `unregistered`, or `absent` → change nothing in the manifest except marking the snapshot unverified, with the date you tried. Never write a number you did not observe.
+A source probed anything other than `live` → change nothing in the manifest except marking the snapshot unverified, with the date you tried. Never write a number you did not observe.
 
 ## 6. Hand the findings to the Grill
 
 - Every finding becomes a **logged fact** at the closing gate, never a question. Facts you found are not the user's to answer.
 - Every root node's recommendation **cites a grounding fact** where one exists. An uncited recommendation, when a citation was available, is a failure.
 - Every root node **names one way the grounding complicates or contradicts the idea.** Nothing contradicts it → say so explicitly. This is where the interview gets its teeth: an empty store, a table with zero rows, or an existing skill that already does half the job are all things only the survey finds.
-- An in-scope source that probed `down`, `unregistered`, or `absent` **becomes a question**: start it, restart, or proceed on an explicitly-stale snapshot. That is a decision, so the user makes it.
+- An in-scope source that probed anything other than `live` **becomes a question**: start it, restart, or proceed on an explicitly-stale snapshot. That is a decision, so the user makes it.
 
 ## Boundaries
 

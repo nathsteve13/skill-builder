@@ -74,6 +74,17 @@ def check(kind: str, spec: dict, output: str, ws: Path) -> tuple[bool, str]:
         return ok, f"regex_absent {spec['pattern']!r}"
     if kind == "file_exists":
         return (ws / spec["path"]).exists(), f"file_exists {spec['path']}"
+    if kind == "file_regex":
+        # For directives of the form "write X to <file>". Checking stdout for a string the
+        # skill was told to put on disk is the check looking in the wrong place. Globbed,
+        # because the filename usually contains the new skill's name, chosen at runtime.
+        hits = sorted(ws.glob(spec["glob"]))
+        for f in hits:
+            body = f.read_text(encoding="utf-8", errors="replace")
+            if re.search(spec["pattern"], body, re.I | re.S):
+                return True, f"file_regex {spec['glob']} :: {spec['pattern']!r}"
+        found = f"{len(hits)} file(s) matched glob" if hits else "no file matched glob"
+        return False, f"file_regex {spec['glob']} :: {spec['pattern']!r} ({found})"
     if kind == "command_exit_0":
         rc = subprocess.run(spec["command"], shell=True, cwd=ws,
                             capture_output=True).returncode
@@ -81,16 +92,27 @@ def check(kind: str, spec: dict, output: str, ws: Path) -> tuple[bool, str]:
     return False, f"UNSUPPORTED check kind {kind!r} -- treated as a failure, not a pass"
 
 
-def run_case(cli: str, case: dict, skill: str, ablation: bool,
-             timeout: int) -> tuple[bool, list[str]]:
+def run_case(cli: str, case: dict, skill: str, ablation: bool, timeout: int,
+             accept_edits: bool) -> tuple[bool, list[str]]:
+    # A workflow skill with a human gate cannot be exercised by one prompt: it stops at the
+    # gate, correctly, and every check on later behavior is then unsatisfiable. `turns` walks
+    # the conversation past the gate. Single-turn cases keep using `prompt`.
+    prompts = case.get("turns") or [case["prompt"]]
     ws = make_workspace(skill, ablation)
     try:
-        # encoding must be pinned: the default locale codec (cp1252 on Windows) cannot
-        # decode the UTF-8 the CLI emits, and the failure surfaces as a reader-thread crash.
-        proc = subprocess.run([cli, "-p", case["prompt"]], cwd=ws, capture_output=True,
-                              text=True, encoding="utf-8", errors="replace",
-                              timeout=timeout)
-        out = (proc.stdout or "") + (proc.stderr or "")
+        out = ""
+        for i, p in enumerate(prompts):
+            cmd = [cli, "-p"]
+            if i:
+                cmd.append("--continue")
+            if accept_edits:
+                cmd += ["--permission-mode", "acceptEdits"]
+            cmd.append(p)
+            # encoding must be pinned: the default locale codec (cp1252 on Windows) cannot
+            # decode the UTF-8 the CLI emits, and that surfaces as a reader-thread crash.
+            proc = subprocess.run(cmd, cwd=ws, capture_output=True, text=True,
+                                  encoding="utf-8", errors="replace", timeout=timeout)
+            out += (proc.stdout or "") + (proc.stderr or "")
         notes, passed = [], True
         for spec in case.get("expected_checks", []):
             ok, label = check(spec.get("kind", ""), spec, out, ws)
@@ -98,7 +120,7 @@ def run_case(cli: str, case: dict, skill: str, ablation: bool,
             passed &= ok
         return passed, notes
     except subprocess.TimeoutExpired:
-        return False, [f"FAIL timeout after {timeout}s"]
+        return False, [f"FAIL timeout after {timeout}s (per turn)"]
     finally:
         shutil.rmtree(ws, ignore_errors=True)
 
@@ -111,7 +133,12 @@ def main() -> int:
                     help="run without the skill loaded (retirement + no-op signal)")
     ap.add_argument("--case", type=int, action="append",
                     help="run only these case ids; repeatable")
-    ap.add_argument("--timeout", type=int, default=600)
+    ap.add_argument("--timeout", type=int, default=600, help="per turn, not per case")
+    ap.add_argument("--accept-edits", action="store_true",
+                    help="pass --permission-mode acceptEdits. Needed for contract and "
+                         "resume cases, whose workflow writes state files that a "
+                         "permission prompt would otherwise block. The workspace is a "
+                         "throwaway temp directory.")
     ap.add_argument("--dry-run", action="store_true",
                     help="print the plan and spawn nothing")
     args = ap.parse_args()
@@ -127,14 +154,16 @@ def main() -> int:
     print(f"{args.skill}: {len(cases)} cases x {args.trials} trials, mode={mode}")
     if args.dry_run:
         for c in cases:
-            print(f"  [{c.get('id')}] {c.get('type')}: {c['prompt'][:70]}")
+            turns = c.get("turns") or [c["prompt"]]
+            print(f"  [{c.get('id')}] {c.get('type')} ({len(turns)} turn"
+                  f"{'s' if len(turns) > 1 else ''}): {turns[0][:64]}")
         return 0
 
     cli = find_cli()
     consistent = 0
     for c in cases:
-        results = [run_case(cli, c, args.skill, args.ablation, args.timeout)
-                   for _ in range(args.trials)]
+        results = [run_case(cli, c, args.skill, args.ablation, args.timeout,
+                            args.accept_edits) for _ in range(args.trials)]
         passes = sum(1 for ok, _ in results if ok)
         verdict = "PASS" if passes == args.trials else (
             "FLAKY" if passes else "FAIL")

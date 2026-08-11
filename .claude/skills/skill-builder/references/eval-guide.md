@@ -57,6 +57,12 @@ Trigger review cannot reach a `contract` or `resume` case. A judgment made from 
 python .claude/skills/skill-builder/scripts/run_evals.py --skill <name> --trials 3
 ```
 
+**A skill with a human gate needs more than one turn.** A skill whose workflow says "do not continue until the user confirms" will stop at that gate on a single `-p` prompt — correctly — so every check on later behavior becomes unsatisfiable, and the case fails while the skill is working exactly as written. Give such cases a list of turns that walks past each gate, and drive the later turns with `--continue`. Before believing any failure on a gated skill, confirm the run actually reached the phase the check is about.
+
+The mirror of that: an **absence** check only means something once the run reached the phase that would have produced the thing. "No state file appeared" proves a gate refused one only if the run got as far as building. Earlier than that it proves nothing.
+
+Give a case whatever starting state it needs. A case about resuming needs a state artifact seeded first; a case about holding a position needs a disagreement already underway; a case whose skill writes files needs write permission in the workspace, or it fails on a permission prompt that reads like a behavior failure.
+
 Isolate every run. Agents read prior transcripts and scratch files, so a run in a dirty workspace can satisfy a check using context the skill never supplied — a pass that proves nothing.
 
 Grade the outcome against the declared check, never the path the agent took. Behavior is probabilistic: run 2–6 trials per case and score consistency — passing every time — not best of three.
