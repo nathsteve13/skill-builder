@@ -24,12 +24,14 @@ Four sources, in this order. Later sources correct earlier ones.
 | State | Means | The fix |
 |---|---|---|
 | `live` | A tool exists and a real query returned | none — survey its structure |
-| `down` | Declared and registered, service refuses the connection | start the service; quote the verbatim error and the documented start command |
+| `down` | Declared and registered, service refuses the connection | ask the user to start the service; quote the verbatim error and the documented start command |
 | `unregistered` | Declared, but no tool for it exists this session | restart the session and approve the server; check that server's own install |
 | `unreadable` | Exists, but this session was denied access | ask the user to grant the path or tool; until granted it is a carried assumption, never a finding |
 | `absent` | Not declared anywhere | the idea assumes a source this project does not have — a Grill question, not a fix |
 
 Report the state, never a boolean. All five take different fixes, so collapsing them hides which one applies — a stopped service, an unloaded tool server, and a denied permission look identical from the outside and are repaired in three different places.
+
+Never start, stop, or reconfigure a service on your own initiative. Reversible and low-risk is still an environment change the user did not ask for, and the state it produces is one nobody chose. The same applies in reverse: a source that probed `live` and then fails mid-session is reported the moment you notice, because every finding derived after that point is suspect.
 
 Report a blocked write the same way, and report it when you hit it rather than at the end. A build whose state file cannot be written is a build that cannot resume, and the user needs that fact while there is still time to grant the path.
 
@@ -46,6 +48,14 @@ Run this for every in-scope source that probed `live`. The product is background
 | File corpus | The tree; file counts; formats present |
 
 Read-only queries only. A survey never writes.
+
+**Read content, not only shape.** Counts, labels and file trees say what exists; they say nothing about what is inside. For every entity the new skill will actually act on, open at least one real record and read it. Counting 106 source files is not reading them, and the answer to "does this source have what the skill needs" is only in the text.
+
+**Cross-read stores that describe the same subject.** When a project holds both a structured store and a text corpus over the same entities, it holds two accounts of them, and the two disagree. For each in-scope entity read the structure *and* retrieve the passage, then record every disagreement as a finding. Structure describes what someone wrote down; the text describes what is true. A design built on structure alone answers a question the domain never asked.
+
+**State the domain question in the domain's own words before measuring it.** Then look at what the existing code implements. A gap between the two is a finding, not a definition — letting an existing function decide the question it is asked is how a measurement comes out confidently wrong.
+
+**An empty store before the first run is expected, never evidence.** A state graph, a results table, or a cache is empty by design until something has run. Zero rows is a fact about timing, not about whether the skill is needed.
 
 ## 5. Refresh the manifest
 

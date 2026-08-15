@@ -22,7 +22,7 @@ Models follow commands, not implications. "Always use X" works; "X is recommende
 Three deletions keep a skill alive (Pocock's pruning triad):
 - **Duplication**: a concept stated in two places drifts into two versions. Keep one source of truth.
 - **Sediment**: material that accumulated across edits but describes decisions or systems that no longer exist. Refinement visits are when it gets caught.
-- **No-ops**: if deleting a line does not change the output, it burns context and adds nothing. Delete it. This also applies at skill level — if the base model already behaves this way, the whole skill is a no-op.
+- **No-ops**: if deleting a line does not change the output, it burns context and adds nothing. Delete it. This also applies at skill level — if the base model already behaves this way, the whole skill is a no-op. Settle that by **measuring** it before building, never by predicting it: the pre-build gate in `eval-guide.md`.
 
 ## 5. Right level of freedom
 
@@ -42,7 +42,7 @@ The SKILL.md body stays lean and directive. Detailed expectations — examples, 
 4. Start small: 10–20 real prompts. Every real failure later becomes a new test case.
 5. Grade outcomes, not paths — agents take unexpected but valid routes.
 6. Isolate each run — clean workspace; context bleeding masks real failures.
-7. Run 3–5 trials per case — behavior is probabilistic; look at consistency (pass^k), not peak luck (pass@k).
+7. Run repeated trials — behavior is probabilistic; look at consistency (pass^k), not peak luck (pass@k). Schmid says 3–5 on every case; here the count is **tiered by case class** (`eval-guide.md`), because a flat 3 across a full set is where the trial budget goes.
 8. Test across harnesses if the skill will be used in more than one (Claude Code, Cursor, Gemini CLI...).
 9. Graduate evals — once a capability eval hits ~100%, keep it as a regression test.
 10. Detect retirement — run evals with the skill unloaded; if they still pass, the base model absorbed the value. Retire the skill.
@@ -64,3 +64,9 @@ Judge every draft on four things: what input it requires and what a missing piec
 Type (§1) decides how a skill is written. **Horizon** decides how much scaffolding it needs: `one-shot` (finishes inside one response), `session-persistent` (stays active across the turns of one session, nothing on disk), `multi-session` (the work outlives the session). Long runs fail for three reasons: context is lost, compacted, or rotted; planning collapses into one half-finished attempt; and the model grades its own unfinished work generously.
 
 So judge a `multi-session` skill on state held on disk in a structured ledger, a resume procedure that reads it, one unit of work per cycle, bounded cycles with named terminal states, enumerated stop conditions, and verification that is either mechanical or done by a context that never saw the reasoning. Judge a `one-shot` skill on the opposite: none of that is present. Scaffolding a skill that does not need it is a no-op (§4), not robustness. How to build it: `long-run.md`.
+
+## 11. Leave a trail that can be queried
+
+A skill's reasoning lives in a transcript, and a transcript answers one question at a time. The moment several runs exist, the useful questions are aggregate — how often did this verdict come out `UNANSWERABLE`, which inputs made it fall back, did last week's fix change anything — and prose cannot answer any of them. So judge every skill on what it leaves behind that a later query can read, and on the key that joins that record to the run it came from.
+
+This is not a licence to add logging everywhere. A one-shot prose skill legitimately emits nothing, and a log on it is scaffolding the pruning pass deletes. But the answer is stated, not skipped: the failure mode is a family of skills built without anyone ever asking, which is how three skills ship with no trace at all and nobody notices until aggregate debugging is needed.

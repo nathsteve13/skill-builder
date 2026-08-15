@@ -54,6 +54,8 @@ Before the design goes to the user: hand the contract **alone** to a subagent an
 
 This is the cheapest proof that the contract survives being read by something that was not in the room when it was written, which is the whole point.
 
+When subagents are unavailable, substitute a cold re-read of the contract alone and say plainly that the substitute is weaker evidence — a reader who was in the room fills gaps it cannot see. Either way the Phase 3 gate records the disposition: **done**, **substituted** (naming the substitute), or **skipped**. A proof that quietly did not happen reads exactly like one that passed.
+
 ## Delegating to a subagent is the same contract
 
 A skill that spawns a subagent writes that subagent's contract into its own body:
