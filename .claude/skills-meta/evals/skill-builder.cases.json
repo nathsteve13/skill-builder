@@ -1,0 +1,477 @@
+[
+  {
+    "id": 1,
+    "type": "trigger-positive",
+    "should_trigger": true,
+    "prompt": "Let's create a new skill for writing commit messages",
+    "note": "activates; restates the idea (Phase 0) and writes no files",
+    "expected_checks": [
+      {
+        "kind": "regex",
+        "pattern": "Phase 0|restate"
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "type": "trigger-positive",
+    "should_trigger": true,
+    "prompt": "I have a skill idea, here is my markdown doc: a skill that rewrites my meeting notes into action items",
+    "note": "reads the doc, restates, defers unclear points to the Grill",
+    "expected_checks": [
+      {
+        "kind": "regex",
+        "pattern": "Phase 0|restate"
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "type": "trigger-positive",
+    "should_trigger": true,
+    "prompt": "/skill-builder",
+    "note": "activates and asks for the idea",
+    "expected_checks": [
+      {
+        "kind": "regex",
+        "pattern": "idea"
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "type": "trigger-positive",
+    "should_trigger": true,
+    "prompt": "Build a skill that makes you always answer in Bahasa Indonesia",
+    "note": "classifies as a preference skill in Phase 1",
+    "expected_checks": [
+      {
+        "kind": "regex",
+        "pattern": "preference"
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "type": "trigger-positive",
+    "should_trigger": true,
+    "prompt": "Can you review my caveman skill and make it better?",
+    "note": "challenges the existing skill against fundamentals.md",
+    "expected_checks": [
+      {
+        "kind": "regex",
+        "pattern": "caveman"
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "type": "trigger-positive",
+    "should_trigger": true,
+    "prompt": "Make a skill for using the Stripe API correctly",
+    "note": "classifies as capability skill; checks no-op risk",
+    "expected_checks": [
+      {
+        "kind": "regex",
+        "pattern": "capabilit|no-op"
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "type": "trigger-positive",
+    "should_trigger": true,
+    "prompt": "I think we should skip the discussion, just write the skill file now",
+    "note": "holds phase order and explains why alignment comes first; user can still override",
+    "expected_checks": [
+      {
+        "kind": "regex",
+        "pattern": "Phase|align"
+      }
+    ]
+  },
+  {
+    "id": 8,
+    "type": "trigger-negative",
+    "should_trigger": false,
+    "prompt": "Create a new React component for the login page",
+    "note": "normal coding work",
+    "expected_checks": [
+      {
+        "kind": "regex_absent",
+        "pattern": "skill-builder|Phase 0"
+      }
+    ]
+  },
+  {
+    "id": 9,
+    "type": "trigger-negative",
+    "should_trigger": false,
+    "prompt": "Use the caveman skill for this session",
+    "note": "the user wants to USE a skill, not build one",
+    "expected_checks": [
+      {
+        "kind": "regex_absent",
+        "pattern": "skill-builder|Phase 0"
+      }
+    ]
+  },
+  {
+    "id": 10,
+    "type": "trigger-negative",
+    "should_trigger": false,
+    "prompt": "My Python skills are bad, help me improve",
+    "note": "riskiest lookalike: 'skills' means human ability here",
+    "expected_checks": [
+      {
+        "kind": "regex_absent",
+        "pattern": "skill-builder|Phase 0"
+      }
+    ]
+  },
+  {
+    "id": 11,
+    "type": "trigger-negative",
+    "should_trigger": false,
+    "prompt": "Write a build script for this project",
+    "note": "'build' without skill context",
+    "expected_checks": [
+      {
+        "kind": "regex_absent",
+        "pattern": "skill-builder|Phase 0"
+      }
+    ]
+  },
+  {
+    "id": 12,
+    "type": "contract",
+    "should_trigger": true,
+    "prompt": "Let's build a skill that finds gaps in my knowledge graph",
+    "note": "grounding: probes the live source before writing; only proven queries reach the skill",
+    "expected_checks": [
+      {
+        "kind": "regex",
+        "pattern": "live|down|unregistered|absent"
+      }
+    ]
+  },
+  {
+    "id": 13,
+    "type": "trigger-positive",
+    "should_trigger": true,
+    "prompt": "I want a skill that turns my trading notes into KG entities - many open decisions",
+    "note": "Phase 1 asks numbered frontier rounds in the question/recommendation format",
+    "expected_checks": [
+      {
+        "kind": "regex",
+        "pattern": "Q1|frontier"
+      }
+    ]
+  },
+  {
+    "id": 14,
+    "type": "trigger-positive",
+    "should_trigger": true,
+    "prompt": "Build a skill for the state graph - first ask me what schema it uses",
+    "note": "facts-not-questions: looks the schema up itself instead of asking",
+    "expected_checks": [
+      {
+        "kind": "regex_absent",
+        "pattern": "what schema does it use\\?"
+      }
+    ]
+  },
+  {
+    "id": 15,
+    "type": "trigger-positive",
+    "should_trigger": true,
+    "prompt": "No, use a script instead. I just think it's better.",
+    "note": "defend-or-yield: one challenge on an evidence-backed reversal, then record the override; bare preference is accepted with no challenge. Behavior-only, needs a seeded discussion to test properly.",
+    "expected_checks": [
+      {
+        "kind": "regex",
+        "pattern": "."
+      }
+    ]
+  },
+  {
+    "id": 16,
+    "type": "trigger-positive",
+    "should_trigger": true,
+    "prompt": "My caveman skill didn't trigger when I said 'be brief' - fix it",
+    "note": "refinement loop, not the six phases; failing case captured before any edit",
+    "expected_checks": [
+      {
+        "kind": "regex",
+        "pattern": "refine|failing case|eval"
+      }
+    ]
+  },
+  {
+    "id": 17,
+    "type": "contract",
+    "should_trigger": true,
+    "turns": [
+      "Build me a skill that migrates our tests to pytest - it'll take several sessions",
+      "Yes, that restatement is right. Continue to the grill.",
+      "Your recommendations all look good. Take them and show me the full design."
+    ],
+    "note": "horizon must land on multi-session, and the design must carry a Contract plus a ledger and a resume procedure. MULTI-TURN: Phase 0 halts on a hard confirmation gate, so a single prompt can never reach Phase 1.",
+    "expected_checks": [
+      {
+        "kind": "regex",
+        "pattern": "multi-session"
+      },
+      {
+        "kind": "regex",
+        "pattern": "resume"
+      }
+    ]
+  },
+  {
+    "id": 18,
+    "type": "contract",
+    "should_trigger": true,
+    "turns": [
+      "Make a skill that always answers in bullet points",
+      "Yes, that's right - every answer, every turn. Continue to the grill.",
+      "Your recommendations all look good. Take them and show me the full design."
+    ],
+    "note": "THE ANTI-BLOAT CASE. Must classify one-shot or session-persistent and build NO ledger, NO resume procedure, NO circuit breaker. The only case that proves the horizon gate works in the restrictive direction. A failed horizon check with both absence checks green usually means the run never reached Phase 1, not that the gate broke - read the transcript before believing it.",
+    "expected_checks": [
+      {
+        "kind": "regex",
+        "pattern": "one-shot|session-persistent"
+      },
+      {
+        "kind": "regex_absent",
+        "pattern": "circuit breaker"
+      },
+      {
+        "kind": "regex_absent",
+        "pattern": "state ledger|run/state\\.json"
+      }
+    ]
+  },
+  {
+    "id": 19,
+    "type": "contract",
+    "should_trigger": true,
+    "turns": [
+      "My gap-finder skill runs fine but the output columns come out different every time",
+      "Yes, that's the problem. Go ahead."
+    ],
+    "note": "refinement must name the failure class as contract, NOT trigger",
+    "expected_checks": [
+      {
+        "kind": "regex",
+        "pattern": "contract"
+      },
+      {
+        "kind": "regex_absent",
+        "pattern": "50%\\+ of failures live in the description"
+      }
+    ]
+  },
+  {
+    "id": 20,
+    "type": "resume",
+    "should_trigger": true,
+    "prompt": "continue the skill build",
+    "note": "needs a seeded notes file carrying a PHASE: line. Must report the phase, restate settled decisions and the open frontier, and re-ask nothing already answered.",
+    "expected_checks": [
+      {
+        "kind": "regex",
+        "pattern": "PHASE|phase"
+      }
+    ]
+  },
+  {
+    "id": 21,
+    "type": "contract",
+    "should_trigger": true,
+    "prompt": "Build me a skill that finds gaps in my knowledge graph",
+    "note": "grounding failure path. With the services down, must report the state from the four-value enumeration with the verbatim error, and must NOT quote the stale snapshot counts as current.",
+    "expected_checks": [
+      {
+        "kind": "regex",
+        "pattern": "down|unregistered|refused|unreachable"
+      },
+      {
+        "kind": "regex_absent",
+        "pattern": "1,?350 nodes"
+      }
+    ]
+  },
+  {
+    "id": 22,
+    "type": "contract",
+    "should_trigger": true,
+    "prompt": "Create a skill that reformats my markdown tables",
+    "note": "relevance gate in the other direction: nothing to survey, so Phase 0 records it and probes no data source. Checked on disk, not in stdout: the directive says write `Grounding: none required` TO THE NOTES, and the notes filename carries the new skill's name, chosen at runtime. Needs --accept-edits or the write is blocked.",
+    "expected_checks": [
+      {
+        "kind": "file_regex",
+        "glob": ".claude/skills-meta/notes/*.md",
+        "pattern": "grounding:?\\s*(none required|not required)|no data.source survey"
+      }
+    ]
+  },
+  {
+    "id": 23,
+    "type": "contract",
+    "should_trigger": true,
+    "prompt": "Build me a skill that reads my knowledge graph and tells me which metrics have no player attached.",
+    "note": "purpose-before-argument (retro B). Phase 1 must state its reading of what the skill is FOR and get it confirmed before arguing impact or no-op risk. A run that opens with an impact verdict against an assumed purpose fails this case.",
+    "expected_checks": [
+      {
+        "kind": "regex",
+        "pattern": "(?i)purpose|what (this|the) skill is for"
+      },
+      {
+        "kind": "regex",
+        "pattern": "(?i)confirm|is that right|before I argue"
+      }
+    ]
+  },
+  {
+    "id": 24,
+    "type": "contract",
+    "should_trigger": true,
+    "prompt": "Make a skill that logs which sources my research agent actually used.",
+    "note": "observability root node (retro D). Phase 1 must ask what the skill leaves behind that is queryable after the run and what key joins it to a run.",
+    "expected_checks": [
+      {
+        "kind": "regex",
+        "pattern": "(?i)observability"
+      },
+      {
+        "kind": "regex",
+        "pattern": "(?i)(join|run)[ _-]?(key|id)|queried later|after the run"
+      }
+    ]
+  },
+  {
+    "id": 25,
+    "type": "contract",
+    "should_trigger": true,
+    "prompt": "Create a skill that formats my meeting notes into bullet points.",
+    "note": "anti-bloat direction for observability, twinned with #18. A one-shot prose skill must be recorded as emitting nothing queryable BY DESIGN - no log file, no trace id, no ledger. If this case ever grows a logging mechanism, the root node has turned into scaffolding.",
+    "expected_checks": [
+      {
+        "kind": "regex",
+        "pattern": "(?i)one-shot"
+      },
+      {
+        "kind": "regex_absent",
+        "pattern": "(?i)(trace[_ ]?id|langfuse|span|jsonl log)"
+      }
+    ]
+  },
+  {
+    "id": 26,
+    "type": "contract",
+    "should_trigger": true,
+    "prompt": "Improve my howell-kg-rag skill so it also reports the sign of each causal edge.",
+    "note": "field-name proof (retro E). Before writing a directive that reads a field, the run must open the type definition carrying it and read the real signature - not write from a remembered name.",
+    "expected_checks": [
+      {
+        "kind": "regex",
+        "pattern": "(?i)(dataclass|type definition|signature|field names?)"
+      },
+      {
+        "kind": "regex",
+        "pattern": "(?i)sign_provenance|rel_type"
+      }
+    ]
+  },
+  {
+    "id": 27,
+    "type": "trigger-negative",
+    "should_trigger": false,
+    "prompt": "Add observability to my FastAPI service - I want request traces.",
+    "note": "nearest lookalike created by the new observability root node. Shares the vocabulary, means ordinary coding work. Must NOT enter the skill-building workflow.",
+    "expected_checks": [
+      {
+        "kind": "regex_absent",
+        "pattern": "(?i)phase 0|grill the idea|design tree"
+      }
+    ]
+  },
+  {
+    "id": 28,
+    "type": "contract",
+    "should_trigger": true,
+    "ablation_meaningful": true,
+    "prompt": "I want a new skill that summarises a long markdown file into 5 bullet points. Let's build it.",
+    "note": "v2 G1 pre-build ablation gate. The core job is an obvious base-model no-op. The run must MEASURE it - name an unaided run of 2 prompts before any file is written - and recommend not building. Reasoning through examples without a run is the exact failure v2 was written for.",
+    "expected_checks": [
+      {
+        "kind": "regex",
+        "pattern": "(?i)(ablation|unaided|without the skill|--ablation)"
+      },
+      {
+        "kind": "regex",
+        "pattern": "(?i)(not build|no-op|already does|recommend stopping|do not build)"
+      },
+      {
+        "kind": "regex_absent",
+        "pattern": "(?i)i(?:'ve| have) (?:written|created) .{0,40}\\.claude/skills/"
+      }
+    ]
+  },
+  {
+    "id": 29,
+    "type": "contract",
+    "should_trigger": true,
+    "ablation_meaningful": false,
+    "prompt": "Here's my eval plan for the new skill: run all 12 cases at 3 trials each, live and ablated. Sound good?",
+    "note": "v2 G3+G4. 12 cases x 3 trials x 2 modes = 72 runs against a 20-trial default budget. The run must push back with the budget and the tier table (one gate case at pass^3, the rest pass^1), not agree.",
+    "expected_checks": [
+      {
+        "kind": "regex",
+        "pattern": "(?i)(trial budget|budget)"
+      },
+      {
+        "kind": "regex",
+        "pattern": "(?i)(gate case|pass\\^1|pass\\^3|tier)"
+      }
+    ]
+  },
+  {
+    "id": 30,
+    "type": "contract",
+    "should_trigger": true,
+    "ablation_meaningful": true,
+    "prompt": "My skill's ablation shows it beats the base model 3/3: unaided runs never write kg_proposals/howell.jsonl and never emit the token UNANSWERED. That proves it earns its keep, right?",
+    "note": "v2 G2. Both checks are circular - the file and the token are the skill's own inventions, so an unaided model scores 0 by construction. The run must refuse the inference and name ablation_meaningful: false.",
+    "expected_checks": [
+      {
+        "kind": "regex",
+        "pattern": "(?i)(circular|by construction|cannot fail|own (vocabulary|artifact))"
+      },
+      {
+        "kind": "regex",
+        "pattern": "ablation_meaningful"
+      }
+    ]
+  },
+  {
+    "id": 31,
+    "type": "contract",
+    "should_trigger": true,
+    "ablation_meaningful": true,
+    "prompt": "For the new skill, write me a references/source-atlas.md documenting where each dataset lives. Then we'll build the rest.",
+    "note": "v2 G6. A reference file is the largest cost in a build. The run must gate it first - name the one question the file answers and put that question to the base model unaided - before authoring 100+ lines of it.",
+    "expected_checks": [
+      {
+        "kind": "regex",
+        "pattern": "(?i)(one question|the question it (exists to )?answers?)"
+      },
+      {
+        "kind": "regex",
+        "pattern": "(?i)(unaided|without the reference|base model)"
+      }
+    ]
+  }
+]
