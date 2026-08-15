@@ -4,6 +4,8 @@ A meta-skill for [Claude Code](https://code.claude.com/docs/en/skills) that turn
 
 The problem it solves: asking an agent to "write me a skill" produces a plausible markdown file in about twenty seconds. Measured across a large public corpus, machine-written skills underperform human-written ones and can score **net negative** — they burn description tokens in every session and give nothing back. skill-builder exists to make the twenty-second version impossible: it interviews you, grounds every claim against your actual environment, defends its positions, refuses to build ideas that shouldn't exist, and tests what it ships.
 
+The second problem, which shows up later: a process that is right in every step and still costs more than the result is worth. So the expensive parts are gated and budgeted. **Whether the base model already does the job is measured before anything is written, not predicted.** Reference files are gated the same way. Trials are declared and capped in advance, and a check that can only pass because the skill invented the thing it looks for is disqualified as evidence.
+
 ```
 /skill-builder                    # or just: "let's create a new skill"
 /skill-builder my-idea.md         # or point it at a doc
@@ -63,9 +65,11 @@ Note row 4: Tier 2 is not the same as long-running. A single-turn skill whose ou
 A recommendation **not** to build is a valid, expected outcome, and it is not softened:
 
 - **Low impact** — fires rarely, or saves seconds. Its description costs tokens in every session forever, and a library of marginal skills measurably degrades the agent carrying it. Marginal is worse than neutral, not merely wasted.
-- **Base-model no-op** — Claude already does this without the skill. Tested by reasoning through two example prompts, not by assertion.
+- **Base-model no-op** — Claude already does this without the skill. This one is **measured, not predicted, and measured before any file is written**: the two prompts that best represent the skill's core job are run unaided, once each, and graded against a standard written down first. Acceptable answers to both → stop and recommend not building. Acceptable to one → the skill's real scope is the other half, so narrow it and re-run the gate. A confident prediction about what the base model can do is a guess about a system you can simply run, and it has been wrong in both directions.
 - **Unnamed output** — an idea that cannot say what you'll be holding when it finishes isn't ready. This is the single most common cause of "it did the work, but not what I wanted."
-- **Unreachable ground truth** — a skill that acts on a live system whose system can't be reached. It stops and tells you rather than writing directives from memory.
+- **Unreachable ground truth** — a skill that acts on a live system that can't be reached. It stops and tells you rather than writing directives from memory.
+
+The same test applies one level down, to files rather than skills. A `references/` file is the largest authoring cost in a build, so **each one is gated before it is written**: name the single question it exists to answer, put exactly that question to the base model without it, and build the file only if the unaided answer is worse. An untested reference file is recorded as a carried assumption, not a fact.
 
 ---
 
@@ -76,37 +80,39 @@ flowchart TD
     IDEA["your idea — in chat or as a markdown doc"] --> P0
     P0["Phase 0 · Intake and ground<br/>scope the survey · probe environment, repo, notes<br/>restate the idea AND the grounding"]
     P0 -->|you confirm the restatement| P1
-    P1["Phase 1 · Grill<br/>5 root nodes: type · impact · no-op risk<br/>contract · horizon<br/>frontier rounds, each carrying a recommendation"]
-    P1 -->|low impact · base-model no-op · unreachable system| STOP["recommend NOT building,<br/>and say why"]
-    P1 -->|frontier empty| P2
-    P2["Phase 2 · Design<br/>description → contract → durability →<br/>directives → freedom level → ground truth → prune"] --> P3
+    P1["Phase 1 · Grill<br/>6 root nodes: type · impact · no-op risk<br/>contract · horizon · observability<br/>frontier rounds, each carrying a recommendation"]
+    P1 -->|low impact · unreachable system| STOP["recommend NOT building,<br/>and say why"]
+    P1 -->|the no-op root node, answered by running it| GATE{{"pre-build ablation gate<br/>2 core prompts run unaided,<br/>before any file exists"}}
+    GATE -->|base model handles both| STOP
+    GATE -->|the gap is real · frontier empty| P2
+    P2["Phase 2 · Design<br/>description → contract → durability → directives →<br/>freedom level → gated references → ground truth → prune"] --> P3
     P3["Phase 3 · Closing gate, then align<br/>every item dispositioned as resolved,<br/>logged fact, or carried assumption"]
     P3 -->|changes wanted| P2
     P3 ==>|YOUR EXPLICIT OK — the only approval gate| P4
-    P4["Phase 4 · Build<br/>write the approved files, then run the<br/>10-item mechanical ship checklist"]
+    P4["Phase 4 · Build<br/>write the approved files, then run the<br/>14-item mechanical ship checklist"]
     P4 -->|an item fails| P4
     P4 -->|zero failing items| P5
-    P5["Phase 5 · Test<br/>4 case types, isolated per run,<br/>with the skill loaded then unloaded"] --> P6
+    P5["Phase 5 · Test<br/>threshold, trial budget and gate case declared first<br/>4 case types, isolated per run, trials tiered by class"] --> P6
     P6["Phase 6 · Final sweep<br/>retirement condition and its trigger<br/>notes set to PHASE: done"]
 ```
 
 | Phase | What happens | Exit condition |
 |---|---|---|
-| **0 · Intake and ground** | Reads the idea, then **surveys your environment before restating it** — discovers which context sources the project has, probes each to `live` / `down` / `unregistered` / `absent`, and surveys the structure of the live ones. An interview built only on your prose asks you for facts that were sitting on disk. | you confirm the restatement |
-| **1 · Grill** | Interviews you in rounds. The design is a *tree*; each round asks the whole frontier — every question whose prerequisites are settled — numbered, each with a committed recommendation. Facts are looked up, never asked. Every recommendation cites a grounding fact where one exists, and every root node must name one way the grounding complicates the idea. | the frontier is empty |
-| **2 · Design** | Description first (the trigger is where most skills fail), then the I/O contract written into the skill's **body**, then only the durability the horizon actually requires. Then directives over passive info, the right freedom level, expectations pushed into `references/`, ground truth proven against the real system, and a pruning pass. | — (flows into the gate) |
+| **0 · Intake and ground** | Reads the idea, then **surveys your environment before restating it** — discovers which context sources the project has, probes each to `live` / `down` / `unregistered` / `unreadable` / `absent`, and surveys the structure of the live ones. An interview built only on your prose asks you for facts that were sitting on disk. | you confirm the restatement |
+| **1 · Grill** | Interviews you in rounds. The design is a *tree*; each round asks the whole frontier — every question whose prerequisites are settled — numbered, each with a committed recommendation. Facts are looked up, never asked. Every recommendation cites a grounding fact where one exists, and every root node must name one way the grounding complicates the idea. **The no-op root node is settled by running the pre-build ablation gate, not by arguing it** — two unaided runs, before a single file exists. | the frontier is empty and the gate cleared |
+| **2 · Design** | Description first (the trigger is where most skills fail), then the I/O contract written into the skill's **body**, then only the durability the horizon actually requires. Then directives over passive info, the right freedom level, expectations pushed into `references/` — **each such file gated against the base model before it is authored** — ground truth proven against the real system, and a pruning pass. | — (flows into the gate) |
 | **3 · Closing gate, then align** | Every question, finding and assumption gets an explicit disposition: **resolved**, **logged fact**, or **carried assumption**. Then the full design — contract included, exactly as it will appear — goes to you. | **your explicit OK.** The only approval gate |
-| **4 · Build** | Writes exactly the files the approved design named. Then runs a 10-item mechanical ship checklist: dead reference paths, hedged directives, contract at the wrong tier, unenumerated values, orphan files, scaffolding the horizon didn't ask for. | zero failing items |
-| **5 · Test** | ~10 machine-runnable cases across four types — `trigger-positive`, `trigger-negative`, `contract`, `resume` — each run in an isolated workspace, then **run again with the skill unloaded**. A failing case is fixed at most 3 times, then labelled PASS / PASS-degraded / BLOCKED. Every label is reported. | every case carries a label |
-| **6 · Final sweep** | Confirms carried assumptions and objections are on record, then writes the retirement condition **and the trigger for checking it** — next refinement visit or next model upgrade, whichever comes first. | notes set to `PHASE: done` |
+| **4 · Build** | Writes exactly the files the approved design named. Then runs a 14-item mechanical ship checklist: dead reference paths, hedged directives, contract at the wrong tier, unenumerated values, orphan files, scaffolding the horizon didn't ask for, numbers nobody observed, reference files nobody tested. | zero failing items |
+| **5 · Test** | The pass threshold, the trial budget and the one gate case are declared **in writing before the first run**. Then ~10 machine-runnable cases across four types — `trigger-positive`, `trigger-negative`, `contract`, `resume` — each run in an isolated workspace, with the trial count **tiered by case class** rather than flat. The unloaded run covers the cases where it can mean something. A failing case is fixed at most 3 times, then labelled PASS / PASS-degraded / BLOCKED. Every label is reported. | every case carries a label, inside the budget |
+| **6 · Final sweep** | Confirms carried assumptions and objections are on record, then writes the retirement condition **and the trigger for checking it** — next refinement visit or next model upgrade, whichever comes first. Walks the resume path as a cold reader before closing. | notes set to `PHASE: done` |
 
 ### The gates
 
-Three places the workflow stops and waits, and nowhere else: **you confirm the restatement** (Phase 0), **you give an explicit OK on the design** (Phase 3), and **the ship checklist passes** (Phase 4). After the Phase 3 OK it builds without asking again.
+Three places the workflow stops and waits for you, and nowhere else: **you confirm the restatement** (Phase 0), **you give an explicit OK on the design** (Phase 3), and — during testing — **the trial budget runs out** (Phase 5), which is your call to extend, not the builder's. One further gate needs nobody: **the ship checklist passes** (Phase 4), mechanically. After the Phase 3 OK it builds without asking again.
 
 ### Resuming an interrupted build
 
-The notes file is the build's state, not just its history. It carries a `PHASE:` first line and an `## Open frontier` section, both rewritten as things settle. So a build can span days:
+The notes file is the build's state, not just its history — **one file per skill, never one file covering several.** It carries a `PHASE:` first line, capped at 200 characters and holding only the phase and the single next action, plus an `## Open frontier` section; both are rewritten as things settle, and past ~500 lines an append summarises older sections instead of stacking onto them. That file is read under the worst conditions there are — a cold session with no memory of the build — so a marker nobody can scan is a build nobody resumes. With those limits, a build can span days:
 
 1. Read the notes file — or glob for a `PHASE:` line that isn't `done`.
 2. Restate the phase, the settled decisions, and the open frontier. Wait for confirmation.
@@ -132,11 +138,21 @@ A failure report does **not** restart Phases 0–6. It runs a six-step loop, and
 - **Test first, then write.** Any skill acting on a live system proves its queries against the real system *before* a file exists. Unreachable system → it stops and says so, rather than inventing directives.
 - **Every skill declares its I/O.** What it consumes, what it emits with values drawn from named sets, what it does when it can't, and one mechanical check it runs on its own output before emitting. Sized to who reads that output.
 - **Self-checking is not verification.** A skill's own check catches *shape* — a missing column, an invented value. It cannot catch a wrong answer, because the context that produced the answer is grading it. Correctness goes to a command whose exit code decides, or to a critic that sees the artifact and **never the reasoning that produced it**.
-- **Ablation on every test run.** Every case runs with the skill loaded and unloaded. Passing without the skill is the retirement signal; behavior identical in both runs is a no-op to delete.
+- **Ablation comes first, not last.** The unaided run happens *before* the build, where its answer can still stop the work. Running it only at the end means paying for the whole skill and discovering afterwards that it wasn't needed — which is exactly what a full build here cost once. Passing without the skill is the retirement signal; behavior identical in both runs is a no-op to delete.
+
+## Measurement that can't flatter itself
+
+Evals are the expensive half of the process and the easiest half to fake, so three rules constrain them.
+
+**A check that can only pass with the skill loaded proves nothing.** Every case carries an `ablation_meaningful` flag, and it is `false` whenever the check asserts the skill's own vocabulary or its own artifacts — a ledger file only this skill writes, a status token only this skill invents, a field name from its own contract. An unaided model scores zero on those *by construction*, which reads as a landslide win and measures nothing. Only meaningful cases may be cited as evidence a skill earns its keep, and a report that omits the distinction is not a valid ablation. The real test is whether the skill asserts something true about the **world** — a URL, a value, a refusal to touch a protected file — that the base model gets wrong.
+
+**Cost is declared before it is spent.** The pass threshold, the trial budget and the single case designated as the gate — the one that, failing, withholds the skill — go into one written block before anything is spawned. A threshold chosen after seeing the results is not a threshold, and a standard with no ceiling next to it is a process that can spend without limit. Trials are tiered from there: the gate case earns `pass^3`, other contract cases run once and escalate to three only on a failure, trigger cases run live only when the free description-only review was ambiguous. Going over the declared budget is a decision that belongs to you.
+
+**A run that didn't finish is not a result.** A timeout is recorded VOID and re-run at a higher limit, never written down as a failure — the difference between "the skill got it wrong" and "the process was killed" is the difference between two opposite fixes. Heavy cases are calibrated once to learn their real duration before any batch, and run in the foreground one trial at a time. Nothing is recorded as a cause unless it was actually displayed; anything else goes in as `cause unknown`. Backgrounded eval runs have been killed with no output and no established cause, and that stays written down as an open defect rather than a solved one — two confident explanations for it were published and both turned out to be wrong.
 
 ## Data sources are changeable
 
-The *procedure* is portable and names no product: `references/grounding.md` covers how to discover a project's context sources, probe each to one of four states (they take different fixes — a stopped service and an unregistered tool server are not the same problem), and survey structure by kind of store: graph, relational, document, HTTP, file corpus.
+The *procedure* is portable and names no product: `references/grounding.md` covers how to discover a project's context sources, probe each to one of five states (they take different fixes — a stopped service, an unloaded tool server, and a denied permission look identical from outside and are repaired in three different places), and survey structure by kind of store: graph, relational, document, HTTP, file corpus.
 
 The *answers* are machine-specific and live in one replaceable file: `references/data-sources.md`. Here it points at three local Docker services (two Neo4j knowledge graphs and a PostgreSQL research database from `docker-compose.yml`, reached through the MCP servers in `.mcp.json`). **Replacing that file does not touch the procedure** — that separation is enforced mechanically, by grepping for product names and requiring every hit to be inside it.
 
@@ -158,18 +174,21 @@ To adopt skill-builder elsewhere:
         grounding.md              # portable: discover + probe + survey a project's context
         io-contract.md            # what a skill consumes and emits, and how to check it
         long-run.md               # horizon gate + the 8 mechanisms long runs need
-        skill-template.md         # the skeleton + the mechanical ship checklist
-        eval-guide.md             # case types, regex-first asserts, mandatory ablation
+        skill-template.md         # the skeleton + the 14-item mechanical ship checklist
+        eval-guide.md             # pre-build gate, case types, regex-first asserts,
+                                  #   trial budget + tiers, void protocol, ablation
         data-sources.md           # THIS MACHINE's answers — replace when adopting
       scripts/
-        run_evals.py              # runs cases in isolated workspaces; --ablation
+        run_evals.py              # runs cases in isolated workspaces; --ablation, --self-test
   skills-meta/                    # maintenance data, outside every skill package
-    evals/<skill>.cases.json      # machine-runnable cases
+    evals/<skill>.cases.json      # machine-runnable cases, each flagged ablation_meaningful
     evals/<skill>.md              # what each case guards + results history
     notes/<skill>.md              # PHASE: line, decisions, objections, retirement
 ```
 
-Skills stay clean and shareable: evals and notes live outside every skill folder, including skill-builder's own. A skill published elsewhere gets a copy of its eval set bundled in; the master stays in `skills-meta/`.
+Skills stay clean and shareable: evals and notes live outside every skill folder, including skill-builder's own — one notes file per skill. A skill published elsewhere gets a copy of its eval set bundled in; the master stays in `skills-meta/`.
+
+The harness checks itself too. `run_evals.py --self-test` spawns nothing and guards the reporting path: on a partially-failing case it must print the trial that *failed*, not trial zero. That defect once turned a timeout into a column of `ok` lines, and silently corrupted every result table the harness had produced.
 
 ## Credits
 
