@@ -9,6 +9,7 @@ The second problem, which shows up later: a process that is right in every step 
 ```
 /skill-builder                    # or just: "let's create a new skill"
 /skill-builder my-idea.md         # or point it at a doc
+"learn from this YouTube transcript, then let's build a skill"   # a source, not an idea
 "my caveman skill didn't trigger on 'be brief' — fix it"    # refinement, not a rebuild
 ```
 
@@ -77,8 +78,8 @@ The same test applies one level down, to files rather than skills. A `references
 
 ```mermaid
 flowchart TD
-    IDEA["your idea — in chat or as a markdown doc"] --> P0
-    P0["Phase 0 · Intake and ground<br/>scope the survey · probe environment, repo, notes<br/>restate the idea AND the grounding"]
+    IDEA["your idea — in chat, as a markdown doc,<br/>or a talk / YouTube transcript to learn from"] --> P0
+    P0["Phase 0 · Intake and ground<br/>a prose source gets read whole, at three altitudes<br/>scope the survey · probe environment, repo, notes<br/>restate the idea AND the grounding"]
     P0 -->|you confirm the restatement| P1
     P1["Phase 1 · Grill<br/>6 root nodes: type · impact · no-op risk<br/>contract · horizon · observability<br/>frontier rounds, each carrying a recommendation"]
     P1 -->|low impact · unreachable system| STOP["recommend NOT building,<br/>and say why"]
@@ -98,13 +99,30 @@ flowchart TD
 
 | Phase | What happens | Exit condition |
 |---|---|---|
-| **0 · Intake and ground** | Reads the idea, then **surveys your environment before restating it** — discovers which context sources the project has, probes each to `live` / `down` / `unregistered` / `unreadable` / `absent`, and surveys the structure of the live ones. An interview built only on your prose asks you for facts that were sitting on disk. | you confirm the restatement |
+| **0 · Intake and ground** | Reads the idea — and if the idea came from a transcript, reads it the way a transcript has to be read (below) — then **surveys your environment before restating it** — discovers which context sources the project has, probes each to `live` / `down` / `unregistered` / `unreadable` / `absent`, and surveys the structure of the live ones. An interview built only on your prose asks you for facts that were sitting on disk. | you confirm the restatement |
 | **1 · Grill** | Interviews you in rounds. The design is a *tree*; each round asks the whole frontier — every question whose prerequisites are settled — numbered, each with a committed recommendation. Facts are looked up, never asked. Every recommendation cites a grounding fact where one exists, and every root node must name one way the grounding complicates the idea. **The no-op root node is settled by running the pre-build ablation gate, not by arguing it** — two unaided runs, before a single file exists. | the frontier is empty and the gate cleared |
 | **2 · Design** | Description first (the trigger is where most skills fail), then the I/O contract written into the skill's **body**, then only the durability the horizon actually requires. Then directives over passive info, the right freedom level, expectations pushed into `references/` — **each such file gated against the base model before it is authored** — ground truth proven against the real system, and a pruning pass. | — (flows into the gate) |
 | **3 · Closing gate, then align** | Every question, finding and assumption gets an explicit disposition: **resolved**, **logged fact**, or **carried assumption**. Then the full design — contract included, exactly as it will appear — goes to you. | **your explicit OK.** The only approval gate |
 | **4 · Build** | Writes exactly the files the approved design named. Then runs a 14-item mechanical ship checklist: dead reference paths, hedged directives, contract at the wrong tier, unenumerated values, orphan files, scaffolding the horizon didn't ask for, numbers nobody observed, reference files nobody tested. | zero failing items |
 | **5 · Test** | The pass threshold, the trial budget and the one gate case are declared **in writing before the first run**. Then ~10 machine-runnable cases across four types — `trigger-positive`, `trigger-negative`, `contract`, `resume` — each run in an isolated workspace, with the trial count **tiered by case class** rather than flat. The unloaded run covers the cases where it can mean something. A failing case is fixed at most 3 times, then labelled PASS / PASS-degraded / BLOCKED. Every label is reported. | every case carries a label, inside the budget |
 | **6 · Final sweep** | Confirms carried assumptions and objections are on record, then writes the retirement condition **and the trigger for checking it** — next refinement visit or next model upgrade, whichever comes first. Walks the resume path as a cold reader before closing. | notes set to `PHASE: done` |
+
+### When the idea came from a talk, not from you
+
+Say "learn from this YouTube transcript, then let's build a skill" and Phase 0 switches intake modes before it reads a word of the source. A transcript is not documentation, and reading it like documentation fails in specific, repeatable ways: there are no headings to navigate, the file is often a **single line** of text so any tool that assumes line structure lies about its shape, emphasis is carried by repetition rather than formatting, speech recognition mangles every proper noun, and the load-bearing sentence is usually an aside that matches no keyword search for any of the document's nominal topics.
+
+So the rules invert:
+
+- **Read the whole thing. Never grep it.** Search works when structure predicts where an answer lives. Here it doesn't, so a keyword search returns the passages where the speaker *named* a topic — systematically the shallowest ones. The cost is stated up front, and a source too large to read whole is named as skipped rather than sampled in silence.
+- **Sort every passage into one of five kinds** — principle, mechanism, parameter, vendor packaging, evidence — because they have completely different shelf lives. The parameter row is where the damage happens: "keep files under 350 lines", "5–10 skills, don't go wide", "open the breaker after 5 failures" read as findings and are one team's calibration. They are recorded as *a choice someone must own*, with the speaker's value as one datapoint, never adopted as fact.
+- **Three altitudes, unprompted.** L1 coverage (faithful, complete, in your language — its job is letting you check you both read the same document), then L2 fundamentals (ranked by *what kills you first if you get this wrong*, not by what the speaker spent longest on, and carrying two negative sections: what only *looks* fundamental, and what the document doesn't give you), then L3 mechanism (buildable without going back to the source). Going straight to L3 skips the alignment check and is how you build a confident wrong thing; stopping at L1 is coverage with no judgment. **Complete knowledge is not the important knowledge** — the compression pass runs on its own rather than waiting to be pushed to it.
+- **Provenance on every line**: the document said this / the repo says this / this is my extension. Expect a third of an L3 pass to be extension. An unmarked extension becomes a documented fact one session later and then gets cited as if the source backed it.
+- **Three transfer filters before adopting anything.** Does the mechanism even exist on this platform (a framework's "orchestration vs choreography" choice collapses to one option without an event bus)? Does it assume a *deterministic* component (retry budgets and circuit breakers were designed for services that return the same answer on retry — an LLM returns a different one, so a retry budget with no quality gate launders a bad answer into an accepted one)? And would a better model make it unnecessary?
+- **A comprehension test before leaving the phase.** What failure mode is the speaker defending against — not what pattern they recommend? Which numbers are parameters needing an owner? Name one thing the document doesn't cover that this build will hit, and one thing that doesn't transfer here. Any of the four unanswerable means you summarized rather than learned.
+
+Phase 2's depth pass sends the same reference back for L3 and the transfer filters, because "re-read the exact section" — the instruction for a spec — is unexecutable on a document with no sections.
+
+**This reference is ungated, and says so in its own header.** Every other reference file in this repo had to beat the base model on the one question it exists to answer before it was written. This one was adopted on the strength of a single session that went well, at the maintainer's direction, so its rules are recorded as a carried assumption rather than a measured fact — with the gate question written down, in the file's own header, for whoever runs it.
 
 ### The gates
 
@@ -177,6 +195,8 @@ To adopt skill-builder elsewhere:
         skill-template.md         # the skeleton + the 14-item mechanical ship checklist
         eval-guide.md             # pre-build gate, case types, regex-first asserts,
                                   #   trial budget + tiers, void protocol, ablation
+        learning-from-transcripts.md   # reading a talk/YouTube source: read whole, five-kind
+                                  #   sort, L1→L2→L3, transfer filters (ungated — see header)
         data-sources.md           # THIS MACHINE's answers — replace when adopting
       scripts/
         run_evals.py              # runs cases in isolated workspaces; --ablation, --self-test

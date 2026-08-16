@@ -10,6 +10,7 @@ Built 2026-08-10 from discussion with Nathan.
 - Disagreement rule: Claude holds its position under repetition or pressure; concedes only on new evidence or a shown flaw, and must state what changed its mind. Nathan's call wins, but Claude's objection gets recorded in these notes files.
 - Agent-building (subagents) is OUT of scope for v1. Planned as a future extension or sibling skill.
 - Sources learned from: Philipp Schmid "Don't Ship Skills Without Evals" (philschmid.de/testing-skills) + Anthropic skill docs. The "Architecting Agent Memory" video was a wrong paste — excluded.
+- **Carried assumption (2026-08-16, checklist item 14):** `references/learning-from-transcripts.md` is **ungated** — adopted by Nathan's direction without putting its one question to the base model unaided. Untested, not measured. The gate question, the objection, and the full v0.3 record are in `skill-builder-improvement-v3.md`.
 
 ## Update 2026-08-10 (same day): ground truth + MCP
 - New rule (Phase 2 step 5): skills that act on live systems must prove every query/action against the real system BEFORE files are written. Nathan's requirement: "test it first, then write."

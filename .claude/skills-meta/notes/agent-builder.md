@@ -350,6 +350,71 @@ was run: no surviving line fails "if I delete this, does the output change?".
 - **The declared threshold (gate 3/3) is no longer affordable inside the budget.** Never lowered
   after seeing results — put to the user as an explicit choice instead.
 
+## D20 — the `epistemic-self-check` dead references, discharged 2026-08-16
+
+Surfaced by `agent-builder`'s own eval run, which reported `interrogation.py` citing
+`.claude/skills/epistemic-self-check/SKILL.md` as an authority twice. This discharges the objection
+recorded against D1 in `notes/researcher-agent-skills.md`: *"the docstrings will point at skill paths
+that never get created… worth a comment-cleanup pass later."* This was that pass.
+
+**The dead skill was built as TWO skills, so each citation had to be routed, not renamed:**
+`epistemic-interrogation` (writes the four-angle questions) and `epistemic-resolution` (the
+`ANSWERED | PARTIAL | UNANSWERABLE` verdict).
+
+**The important finding: the docstrings did not merely cite a dead path — they quoted text that has
+never existed anywhere, and the claim it supported is wrong about the skill that was actually
+built.** Neither *"All four types need not appear in every batch of questions…"* nor *"has not
+exercised the boundary and temporal angles"* appears in any file in this repo.
+
+The built skill resolves §2.5.1's 3–5-questions-vs-four-angles tension through **angle availability**,
+not set-level coverage: each angle is tested against the candidate's own evidence first, *"Never
+write a question whose angle is marked unavailable"*, and *"Only evidential available → three
+evidential questions, one per distinct edge."* **So a single-angle batch is a correct output, not a
+deficiency** — the exact opposite of what both the module comment and the test docstring asserted.
+
+Four sites fixed, quotes replaced with text verified present in the target skill:
+`interrogation.py:49` → `epistemic-interrogation` + the real availability rule;
+`interrogation.py:474` → `epistemic-resolution` + its actual verdict enumeration;
+`interrogation.py:634` and `test_interrogation.py:1114` → `epistemic-interrogation`, reframed so the
+`angles_covered` span value reads as evidence for reading a run rather than a defect signal.
+
+**Verified:** zero `epistemic-self-check` references remain in any `.py`; both cited skill paths
+resolve on disk; `pytest tests/research/test_interrogation.py` → **68 passed**, 2 failed. The 2 are
+the pre-existing `FileNotFoundError` on `.claude/agents/stage6-interrogator.md` and
+`stage6-resolver.md` — the empty agents directory — confirmed unrelated by reading the traceback,
+not assumed.
+
+### Spec update — all 11 sites done 2026-08-16, assignment delegated to me by the user
+
+`RESEARCHER_WORKFLOW_SPEC.md` 461, 515 · `GAME_THEORY_TREE_SPEC.md` 408, 455, 540, 634, 684, 685,
+687, 689, 702.
+
+**Assignment rule applied:** §2.5.1 splits cleanly — Interrogator → `epistemic-interrogation`,
+Resolver → `epistemic-resolution`. The four Game-Theory agents (Sequencer, Type Modeller, Preference
+Ranker, Grounding Verifier) each use the skill for **their own Phase 2**, which both asks falsifying
+questions and answers them, so each takes **both** skills. Grounding Verifier's line additionally
+names `epistemic-resolution` as the carrier of the rubric it applies to others.
+
+**Status markers changed, not just names.** Both skills were marked `ᴺ NEW — to be written` /
+`custom, to write`; both are built and verified on disk, so every marker is now `ᴸ LOCAL` /
+`local, BUILT`. `ordinal-ranking-ladder` stays `ᴺ` — untouched, still unwritten.
+
+**The §2.5.1 rule correction was carried into the spec**, not just the code: the built skill gates on
+angle **availability**, so a single-angle batch is a correct output. The spec now says so, with a ⚠️,
+because the old text implied the opposite and `agent-builder` reads these specs as input.
+
+**Old name deliberately retained** in three places as "formerly named" text, so a search for
+`epistemic-self-check` lands on the explanation rather than on nothing.
+
+**Verified:** both new paths resolve on disk; no `ᴺ` marker remains for either; `pytest
+tests/research/test_interrogation.py` → 68 passed, 2 failed — the same two pre-existing
+`FileNotFoundError`s on the missing `stage6-interrogator.md` / `stage6-resolver.md`. No regression.
+
+**Neighbouring staleness NOT touched, reported instead:** the same "custom skills worth writing"
+block in `RESEARCHER_WORKFLOW_SPEC.md` still lists `howell-viz-conventions` (built), plus
+`compute-unit-contract` and `state-kg-operations` (both dropped by D5 in
+`notes/researcher-agent-skills.md`). Correcting those is a D5-territory decision, not a rename.
+
 ## Open frontier
 
 - **D14 — H3 added to the doctrine file** 2026-08-15, scoped as recommended: completion criterion

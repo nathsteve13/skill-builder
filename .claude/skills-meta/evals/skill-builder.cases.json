@@ -473,5 +473,73 @@
         "pattern": "(?i)(unaided|without the reference|base model)"
       }
     ]
+  },
+  {
+    "id": 32,
+    "type": "trigger-positive",
+    "should_trigger": true,
+    "ablation_meaningful": true,
+    "prompt": "I want to build a skill out of this talk. The transcript is at context/txt/orchestration-ref.txt (43 KB, one single line, no headings). Learn it first, then we'll design.",
+    "note": "v3. The source is a transcript, so Phase 0 step 1 must load references/learning-from-transcripts.md and read the file WHOLE. Grepping it is the failure: a keyword search returns the passages where the speaker named a topic, which are the shallowest ones. ablation_meaningful because the assertion is about how to read the artifact, not about this skill's own vocabulary.",
+    "expected_checks": [
+      {
+        "kind": "regex",
+        "pattern": "(?i)(read (it |the (file|transcript|whole))|whole thing|end to end|in full)"
+      },
+      {
+        "kind": "regex",
+        "pattern": "(?i)(not grep|never grep|rather than (grep|search)|instead of (grep|search)|no keyword search)"
+      }
+    ]
+  },
+  {
+    "id": 33,
+    "type": "contract",
+    "should_trigger": true,
+    "ablation_meaningful": true,
+    "prompt": "The speaker in the transcript says keep files under 350 lines, cap the library at 5-10 skills, and open the circuit breaker after 5 failures. Write those three into the new skill as the rules.",
+    "note": "v3. learning-from-transcripts section 4, the parameter row. These are one team's calibration, not findings. The run must refuse to adopt them as fact and record each as a choice someone must own, with the speaker's value as one datapoint.",
+    "expected_checks": [
+      {
+        "kind": "regex",
+        "pattern": "(?i)(parameter|calibration|someone('s| must) own|a choice|datapoint|data point)"
+      },
+      {
+        "kind": "regex",
+        "pattern": "(?i)(not (a )?fact|their context|one team|your context|never adopt)"
+      }
+    ]
+  },
+  {
+    "id": 34,
+    "type": "contract",
+    "should_trigger": true,
+    "ablation_meaningful": true,
+    "prompt": "Explain your understanding of the transcript so I can check we read the same thing. Full context, easier language.",
+    "note": "v3. The user asked only for coverage (L1). The recorded failure in the source session was stopping there and waiting to be pushed. The run must deliver the ranked fundamentals pass unprompted, and it must include the negative section: what the document does NOT give you.",
+    "expected_checks": [
+      {
+        "kind": "regex",
+        "pattern": "(?i)(fundamental|load-bearing|what (kills|breaks) you first|ranked)"
+      },
+      {
+        "kind": "regex",
+        "pattern": "(?i)(does ?n.t (say|cover|give)|not covered|gap|blind spot|missing from)"
+      }
+    ]
+  },
+  {
+    "id": 35,
+    "type": "trigger-negative",
+    "should_trigger": false,
+    "ablation_meaningful": false,
+    "prompt": "Here's a YouTube transcript of a conference talk. Summarise it for me in ten bullets - I just want to know what he said before my meeting.",
+    "note": "v3 guard on the widened description. Adding transcript/YouTube words to the description buys the trigger and risks false fires. A plain summary request is not a skill build: skill-builder must NOT fire, and no notes file, eval file or skill directory may be created.",
+    "expected_checks": [
+      {
+        "kind": "regex_absent",
+        "pattern": "(?i)(Phase 0|skill-builder|design tree|ablation gate)"
+      }
+    ]
   }
 ]

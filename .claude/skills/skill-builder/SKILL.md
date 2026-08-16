@@ -3,7 +3,8 @@ name: skill-builder
 description: >
   Discussion-first workflow to design, build, and test a new Claude Code skill from the user's
   idea. Use when the user says "create a new skill", "build a skill", "make a skill", "I have a
-  skill idea", wants to discuss or improve an existing skill, or invokes /skill-builder.
+  skill idea", wants to discuss or improve an existing skill, wants to "learn from this
+  transcript / YouTube video / talk" in order to build one, or invokes /skill-builder.
   Do NOT use for normal coding work (features, components, scripts, bug fixes) or when the user
   wants to USE an existing skill rather than build one.
 ---
@@ -14,7 +15,7 @@ Depends on: write access to `.claude/skills-meta/` (state and evals live there),
 
 | | |
 |---|---|
-| **Input** | The user's idea — a markdown doc or explained in chat. Both are fine. |
+| **Input** | The user's idea — explained in chat, a markdown doc, or a source to learn from (a talk/YouTube transcript, interview, long prose). All three are fine. |
 | **Output** | `.claude/skills/<name>/` (SKILL.md plus only the reference files it needs), `.claude/skills-meta/evals/<name>.cases.json` and `<name>.md`, `.claude/skills-meta/notes/<name>.md`. |
 | **On failure** | Low impact, base-model no-op, or an unreachable system the skill depends on → recommend NOT building, and write why to the notes. Never leave a half-built skill directory behind. |
 
@@ -30,10 +31,10 @@ Depends on: write access to `.claude/skills-meta/` (state and evals live there),
 ## Workflow
 
 ### Phase 0 — Intake and ground
-1. **Read** the idea fully.
+1. **Read** the idea fully. When the idea comes from a **transcript, YouTube video, interview, podcast, or any long unstructured prose source**, read `references/learning-from-transcripts.md` FIRST and follow it: read the source whole (never grep it), sort what it says into principle / mechanism / parameter / vendor packaging / evidence, and produce all three altitudes — L1 coverage, L2 fundamentals, L3 mechanism — **unprompted**, marking every line as document / repo / your own extension. Present L1 and L2 as the restatement in step 4. Never skip to L2 or L3, and never treat a number the speaker chose as a fact.
 2. **Scope the survey** — name the context sources the idea could plausibly touch. Touches none → write `Grounding: none required` to the notes and go to step 4.
 3. **Survey** — read `references/grounding.md` and run its procedure. Dispatch three probes in parallel: the **environment** (discover each in-scope source, probe it to one of the five states, and survey its structure when it is live), the **repo** (what already exists that the idea touches — skills, scripts, specs), and the **notes** (prior settled decisions bearing on this idea, so the Grill does not re-litigate them).
-4. **Restate the idea and the grounding** in 3–5 sentences plus the findings: what exists, what is unreachable, what already does part of the job. Do not continue until the user confirms the restatement is right. Unclear points are not asked here — they become Grill questions.
+4. **Restate the idea and the grounding** in 3–5 sentences plus the findings: what exists, what is unreachable, what already does part of the job. For a source-derived idea, the restatement is the L1 + L2 pair from step 1 instead of the 3–5 sentences, and the four comprehension-test answers go into the notes before leaving this phase. Do not continue until the user confirms the restatement is right. Unclear points are not asked here — they become Grill questions.
 
 ### Phase 1 — Grill the idea
 Read `references/fundamentals.md` now. Model the skill design as a **design tree**: every decision branches into the decisions that hang off it.
@@ -73,7 +74,7 @@ Use `references/skill-template.md`. Decide in this order:
 5. **Freedom level** — fixed step-by-step workflow → script or numbered checklist. Judgment work → prose directives. State which you chose and why.
 6. **Expectation layer** — detailed examples, specs, and "what good looks like" go into the new skill's `references/` files, not its SKILL.md body. The skill then compares the current situation against that documented expectation. **Gate every reference file before authoring it**: name the one question it exists to answer, put exactly that question to the base model unaided, and build the file only if the unaided answer is wrong or worse. Record the verdict in the notes. Progressive disclosure is not free — reference authoring is the largest cost in the build, and an untested reference file is a carried assumption, not a fact.
 7. **Ground truth** — if the new skill will query or act on a live source, read `references/data-sources.md` and prove every query, schema assumption, and action against the real system NOW, before any skill file exists. Phase 0 surveyed what exists; this step proves the exact calls the new skill will make. Only proven directives go into the skill. If the system is unreachable, stop and tell the user — never write directives from imagination. Prove **field names too, not only queries**: before writing any directive that reads a field, open the definition of the type carrying it and read the real signature. A directive naming a field that does not exist is a silent no-op, and remembered field names are where they come from. Prove every **number** the same way — a figure you did not observe this session never enters a skill file, not even as an example placeholder, because placeholders become documented facts.
-8. **Re-read the source, not your summary** — when the idea came from a document (a spec, a workflow doc, a transcript), open the exact section covering the component being designed and read it again now. Intake reading is for scope; design reading is for detail, and the one line that decides the skill's character lives in the detail. Carry a line-by-line alignment table into the Phase 3 gate: each requirement in that section against where the design meets it, or `not covered`.
+8. **Re-read the source, not your summary** — when the idea came from a document (a spec, a workflow doc, a transcript), open the exact section covering the component being designed and read it again now. Intake reading is for scope; design reading is for detail, and the one line that decides the skill's character lives in the detail. For a transcript there are no sections to open: re-read `references/learning-from-transcripts.md` and run its L3 pass and its three transfer filters over the whole source, since the detail that decides the skill is usually an aside no search would find. Carry a line-by-line alignment table into the Phase 3 gate: each requirement in that section against where the design meets it, or `not covered`.
 9. **Pruning pass** — three deletions, in order: **duplication** (a concept stated twice — keep one source of truth), **sediment** (material about decisions or systems that no longer exist), **no-ops** (for each line ask: "if I delete this, does the output change?" If no, delete it).
 
 ### Phase 3 — Closing gate, then align

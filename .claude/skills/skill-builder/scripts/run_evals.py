@@ -62,7 +62,17 @@ ENV_FILES = (".mcp.json", "docker-compose.yml", ".env")
 # compute/**/sources/. Copying the tree (4.6 MB, 301 files, measured 2026-08-15) gives such a
 # skill a real but throwaway target, so an edit case exercises the genuine write path without
 # ever touching the working repo -- and the copy is discarded with the workspace.
-ENV_DIRS = ("scripts", "compute")
+#
+# `context` is here for agent-builder: its cases hand the skill a workflow spec under
+# `context/prompt/`, and a workspace without that directory fails those cases on a missing file
+# while the skill does exactly as told -- an environment failure wearing a behavior failure's
+# clothes. Measured 2026-08-16: `context/prompt` is 112 KB, so the copy is cheap.
+# `nathanagents` was initially left out to save 1.6 MB per trial. That was wrong: agent-builder's
+# first build step surveys for an existing module before generating, and the spec sections its cases
+# name point straight at `nathanagents.research.stages.*`. Without the package the skill surveys a
+# runtime that is not there. Excluding a directory the SPEC references makes the case measure the
+# workspace, not the skill.
+ENV_DIRS = ("scripts", "compute", "context", "nathanagents")
 
 # Read-only data stores too large to copy per trial. Pointed at in place via the env var
 # each store's client already honours, so the workspace stays a throwaway while the skill
@@ -110,6 +120,16 @@ def make_workspace(skill: str, ablation: bool, perms: dict) -> Path:
         src = REPO / name
         if src.is_dir():
             shutil.copytree(src, ws / name)
+    # A skill whose contract gates on repository preconditions HALTS here otherwise -- correctly --
+    # and every later check becomes unsatisfiable, so the case reads as a behavior failure while the
+    # skill did exactly as written. Observed 2026-08-16 on agent-builder case 9: it refused to build
+    # because `.claude/agents/` was absent and `git rev-parse` returned "not a git repository".
+    # Both are properties of the throwaway workspace, never of the skill.
+    (ws / ".claude" / "agents").mkdir(parents=True, exist_ok=True)
+    subprocess.run(["git", "init", "-q"], cwd=ws, capture_output=True)
+    subprocess.run(["git", "add", "-A"], cwd=ws, capture_output=True)
+    subprocess.run(["git", "-c", "user.email=eval@local", "-c", "user.name=eval",
+                    "commit", "-q", "-m", "eval workspace"], cwd=ws, capture_output=True)
     return ws
 
 
