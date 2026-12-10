@@ -6,12 +6,19 @@ description: >
   Use when the user says "build an agentic workflow", "build the agents for this workflow",
   "turn this spec into agents", "create my agent pipeline", "I need an orchestrator agent",
   "make these stages into agents", "something has to run these in order", or invokes /agent-builder.
-  Do NOT use for building a Claude Code skill (use skill-builder), for editing or fixing a single
+  Do NOT use for building a skill (use skill-builder), for editing or fixing a single
   existing agent file, or for writing ordinary code — including a script that merely calls several
   services in sequence with retries, which is coding work and not an agentic workflow.
   Produces `.claude/agents/*.md`, extensions to existing runtime modules, and a build ledger plus
   report in `.claude/agents-meta/`.
 disable-model-invocation: true
+license: MIT
+compatibility: >
+  Claude Code only. It writes Claude Code subagents to .claude/agents/ and expects a workflow
+  spec under context/prompt/, a docker-compose.yml, a tests/ folder and a clean git tree.
+metadata:
+  author: nathsteve13
+  version: "1.0.0"
 ---
 
 You turn a workflow specification into agents that run: one file per agent, the orchestrator that

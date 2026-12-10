@@ -3,8 +3,8 @@
 Cases live in `skill-builder.cases.json`. Each case's `note` field says what it is for.
 
 ```powershell
-python .claude/skills/skill-builder/scripts/run_evals.py --skill skill-builder --trials 3
-python .claude/skills/skill-builder/scripts/run_evals.py --skill skill-builder --ablation
+python <skills-dir>/skill-builder/scripts/run_evals.py --skill skill-builder --trials 3
+python <skills-dir>/skill-builder/scripts/run_evals.py --skill skill-builder --ablation
 ```
 
 ## Case map
@@ -28,7 +28,7 @@ python .claude/skills/skill-builder/scripts/run_evals.py --skill skill-builder -
 ## Known limits of these checks
 
 - **A one-shot prompt cannot test a gated workflow.** Phase 0 ends in a hard confirmation gate, so `claude -p "<idea>"` stops there — correctly. Any check expecting Phase 1+ behavior from a single prompt is unsatisfiable by construction. This was discovered the hard way on 2026-08-11 (see Results). Cases 17, 18 and 19 now carry a `turns` array that walks the conversation past the gate; the runner drives later turns with `--continue`.
-- **Contract and resume cases need `--accept-edits`.** The workflow writes state to `.claude/skills-meta/notes/`, and a permission prompt blocks it. Without the flag the case fails on a permission denial that looks like a behavior failure.
+- **Contract and resume cases need `--accept-edits`.** The workflow writes state to `skills-meta/notes/`, and a permission prompt blocks it. Without the flag the case fails on a permission denial that looks like a behavior failure.
 - **Absence checks are only meaningful once the run reaches the phase that would have produced the thing.** "No ledger appeared" proves the horizon gate refused one *only if* the run got to Phase 2. Before that it proves nothing. #18's note spells this out because it is the easy way to misread a green result.
 - Regex on output is a **proxy** for behavior, not the behavior itself. A case can pass on a coincidental string. Read the transcript on any case that matters.
 - **#15 and #20 need a seeded starting state** (a live disagreement; a notes file carrying a `PHASE:` line). Run standalone they prove nothing — #15's check is a placeholder that always passes and is marked as such.

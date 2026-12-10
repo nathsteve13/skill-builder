@@ -1,1 +1,14 @@
-.claude/skills-meta
+# Local installs of these skills, made while working on this repo
+# (for example with: npx skills add . -a claude-code)
+.claude/skills/
+.agents/skills/
+
+# Local settings
+.claude/settings.local.json
+
+# Python
+__pycache__/
+*.pyc
+
+# Old local state folder from before the move to skills-meta/
+.claude/skills-meta/

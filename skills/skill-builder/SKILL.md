@@ -1,22 +1,34 @@
 ---
 name: skill-builder
 description: >
-  Discussion-first workflow to design, build, and test a new Claude Code skill from the user's
-  idea. Use when the user says "create a new skill", "build a skill", "make a skill", "I have a
+  Discussion-first workflow to design, build, and test a new agent skill (a SKILL.md folder in
+  the open Agent Skills format) from the user's idea. Use when the user says "create a new skill", "build a skill", "make a skill", "I have a
   skill idea", wants to discuss or improve an existing skill, wants to "learn from this
   transcript / YouTube video / talk" in order to build one, or invokes /skill-builder.
   Do NOT use for normal coding work (features, components, scripts, bug fixes) or when the user
   wants to USE an existing skill rather than build one.
+license: MIT
+compatibility: >
+  Any agent that reads Agent Skills (Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot,
+  OpenCode and others). Live eval trials need Python 3 and a headless agent CLI: claude, codex
+  or gemini.
+metadata:
+  author: nathsteve13
+  version: "1.0.0"
 ---
 
 You help the user turn an idea into a well-built skill. Discussion comes before files: never write skill files before the user's OK in Phase 3.
 
-Depends on: write access to `.claude/skills-meta/` (state and evals live there), Python 3 for `scripts/run_evals.py`, and the `claude` CLI for live trials.
+Depends on: write access to `skills-meta/` (state and evals live there), Python 3 for `scripts/run_evals.py`, and a headless agent CLI for live trials (`claude`, `codex` or `gemini`; pick it with `run_evals.py --runner`).
+
+Paths used below:
+- `<skills-dir>` is the folder the running agent loads skills from: `.claude/skills/` in Claude Code, `.agents/skills/` in Codex, Cursor, Gemini CLI, GitHub Copilot and OpenCode, or a folder the user names. Name it in the Phase 0 restatement; never guess it silently.
+- `skills-meta/` sits at the project root, outside every agent's own config folder, so any agent can write to it.
 
 | | |
 |---|---|
 | **Input** | The user's idea — explained in chat, a markdown doc, or a source to learn from (a talk/YouTube transcript, interview, long prose). All three are fine. |
-| **Output** | `.claude/skills/<name>/` (SKILL.md plus only the reference files it needs), `.claude/skills-meta/evals/<name>.cases.json` and `<name>.md`, `.claude/skills-meta/notes/<name>.md`. |
+| **Output** | `<skills-dir>/<name>/` (SKILL.md plus only the reference files it needs), `skills-meta/evals/<name>.cases.json` and `<name>.md`, `skills-meta/notes/<name>.md`. |
 | **On failure** | Low impact, base-model no-op, or an unreachable system the skill depends on → recommend NOT building, and write why to the notes. Never leave a half-built skill directory behind. |
 
 ## Behavior rules (active during the whole skill-building session)
@@ -26,7 +38,7 @@ Depends on: write access to `.claude/skills-meta/` (state and evals live there),
 3. **Defend-or-yield.** If the user pushes back with no new facts — repeats their claim, or just says "are you sure?" — hold your position and restate your strongest evidence, shorter. If the user's answer reverses a recommendation of yours that was backed by a cited fact (a codebase check, a probe of a live source, the notes), challenge it exactly once before recording the override. If your recommendation was bare preference with no evidence behind it, accept the reversal immediately — no challenge. When you change position, say exactly what changed your mind.
 4. **The user makes the final call.** If you still disagree after the challenge, follow their decision AND write your objection into the notes so it is on record.
 5. **Cover the full scope.** Walk every phase below in order and say which phase you are in. Never skip a phase because the user seems in a hurry.
-6. **Capture inline.** `.claude/skills-meta/notes/<name>.md` — one file per skill, never one file covering several — is this session's state. Keep its first line as `PHASE: <0-6> | <the single next action>`, under 200 characters, and rewrite that line the moment the phase changes; everything else goes under `## Open frontier`. Past ~500 lines, the next append summarises and replaces older sections instead of adding to them. Verify the marker is on line 1 by reading the line back, never by eye — the session that writes the notes never uses the resume path, so a heading pushed onto line 1 stays invisible until the exact moment it matters. Append every decision the moment it settles — in any phase. Keep the current round's unanswered questions under `## Open frontier` and delete each as it settles. Never batch notes for the end of the session: a session that dies mid-phase must be resumable from this file alone.
+6. **Capture inline.** `skills-meta/notes/<name>.md` — one file per skill, never one file covering several — is this session's state. Keep its first line as `PHASE: <0-6> | <the single next action>`, under 200 characters, and rewrite that line the moment the phase changes; everything else goes under `## Open frontier`. Past ~500 lines, the next append summarises and replaces older sections instead of adding to them. Verify the marker is on line 1 by reading the line back, never by eye — the session that writes the notes never uses the resume path, so a heading pushed onto line 1 stays invisible until the exact moment it matters. Append every decision the moment it settles — in any phase. Keep the current round's unanswered questions under `## Open frontier` and delete each as it settles. Never batch notes for the end of the session: a session that dies mid-phase must be resumable from this file alone.
 
 ## Workflow
 
@@ -89,21 +101,21 @@ Four more checks pass before anything is presented:
 Then present the full design: the description, **the Contract exactly as it will appear in the skill's body**, the horizon and which scaffolding it does and does not get, the file structure, the key directives, and every open disagreement. Wait for the user's explicit OK. After the OK, build without asking again.
 
 ### Phase 4 — Build
-Write the new skill's files under `.claude/skills/<name>/` — exactly the files the approved design named, no extras. Then run the ship checklist in `references/skill-template.md` against what you wrote and fix every item that fails. Do not enter Phase 5 with a failing item: a structural defect makes every behavior result meaningless.
+Write the new skill's files under `<skills-dir>/<name>/` — exactly the files the approved design named, no extras. Then run the ship checklist in `references/skill-template.md` against what you wrote and fix every item that fails. Do not enter Phase 5 with a failing item: a structural defect makes every behavior result meaningless.
 
 ### Phase 5 — Test
-Read `references/eval-guide.md`. Extend the file the Phase 1 gate started to ~10 cases in `.claude/skills-meta/evals/<name>.cases.json`, with their record in `<name>.md` — never inside the new skill, and never inside skill-builder. Cover all four types: `trigger-positive`, `trigger-negative`, `contract` (the check copied verbatim from the skill's Output row), and `resume` for `multi-session` skills. Flag every case `ablation_meaningful`. For live-system skills, re-run the queries proven in Phase 2 step 7 against the real system as part of the evals.
+Read `references/eval-guide.md`. Extend the file the Phase 1 gate started to ~10 cases in `skills-meta/evals/<name>.cases.json`, with their record in `<name>.md` — never inside the new skill, and never inside skill-builder. Cover all four types: `trigger-positive`, `trigger-negative`, `contract` (the check copied verbatim from the skill's Output row), and `resume` for `multi-session` skills. Flag every case `ablation_meaningful`. For live-system skills, re-run the queries proven in Phase 2 step 7 against the real system as part of the evals.
 
 Before the first run, declare the pass threshold, the trial budget, and the one gate case in writing, and take each case's trial count from eval-guide's tier table. **Exceeding the budget is the user's call, not yours** — stop and ask. Then run with the skill loaded, and run the `ablation_meaningful: true` cases again unloaded. Fix and re-check a failing case at most 3 times, then stop and label it: **PASS**, **PASS-degraded** (passes with a named caveat), or **BLOCKED** (with the surviving defect quoted). Report every label — a hidden BLOCKED is worse than a skill that failed openly.
 
 ### Phase 6 — Final sweep
-The notes in `.claude/skills-meta/notes/<name>.md` were written inline as decisions settled (rule 6). Now sweep them: confirm every carried assumption and recorded objection is present, then add the retirement condition — what future base-model behavior would make the skill unnecessary — together with the trigger for checking it: the next refinement visit to this skill, or the next model upgrade, whichever comes first. At that trigger, re-run the `ablation_meaningful: true` positive cases with `--ablation`; if they pass anyway, tell the user to retire it. Then walk the resume path as a cold reader would: read the notes file's first line and confirm it is the `PHASE:` marker, not a heading, and under 200 characters. Finally set that line to `PHASE: done`.
+The notes in `skills-meta/notes/<name>.md` were written inline as decisions settled (rule 6). Now sweep them: confirm every carried assumption and recorded objection is present, then add the retirement condition — what future base-model behavior would make the skill unnecessary — together with the trigger for checking it: the next refinement visit to this skill, or the next model upgrade, whichever comes first. At that trigger, re-run the `ablation_meaningful: true` positive cases with `--ablation`; if they pass anyway, tell the user to retire it. Then walk the resume path as a cold reader would: read the notes file's first line and confirm it is the `PHASE:` marker, not a heading, and under 200 characters. Finally set that line to `PHASE: done`.
 
 ## Resuming a build
 
 A build that spans sessions resumes from the notes file, never from memory or from the transcript. This covers Phases 0–6 only: a refinement visit is short and gets no `PHASE:` marker.
 
-1. The user named the skill → read `.claude/skills-meta/notes/<name>.md`. The user did not → glob `.claude/skills-meta/notes/*.md` for a `PHASE:` line that is not `PHASE: done`. More than one match is a decision, not a fact: list them and ask which.
+1. The user named the skill → read `skills-meta/notes/<name>.md`. The user did not → glob `skills-meta/notes/*.md` for a `PHASE:` line that is not `PHASE: done`. More than one match is a decision, not a fact: list them and ask which.
 2. Restate in three lines: the phase, the decisions already settled, the open frontier. Do not continue until the user confirms the restatement.
 3. Never re-ask a question the notes already answer. A re-asked settled question is a bug in this step, not a clarification.
 4. Resume at the recorded phase, and rewrite the `PHASE:` line before doing any work in it.
@@ -112,9 +124,9 @@ A build that spans sessions resumes from the notes file, never from memory or fr
 
 When the input is a failure report or improvement request for an already-built skill, do NOT restart Phases 0–6. Run this loop instead:
 
-1. **Eval first.** Capture the failing prompt (or the desired new behavior) as a new case in `.claude/skills-meta/evals/<name>.cases.json` BEFORE touching the skill. A fix without a failing eval is a guess.
+1. **Eval first.** Capture the failing prompt (or the desired new behavior) as a new case in `skills-meta/evals/<name>.cases.json` BEFORE touching the skill. A fix without a failing eval is a guess.
 2. **Diagnose by failure class.** Read the trace of the failing run before touching anything, then name the class. It never fired → the description; 50%+ of failures live there. It fired, did the work, and the output was the wrong shape → the contract, not the trigger: read `references/io-contract.md` and fix the Output row first. It fired and lost its place across a long session → the horizon: read `references/long-run.md`. Name the class before you look at any directive.
 3. **Grill the fix** — a small design tree covering only the decisions this fix opens. Same rules: recommendations committed, facts looked up, decisions to the user.
 4. **Smallest fix that flips the new eval.** Re-run the FULL eval set for that skill — a fix that breaks an old case is a regression, not a fix.
 5. **Prune while you're there.** Run the pruning pass (duplication, sediment, no-ops) on the whole skill — refinement visits are when sediment gets caught. Add a missing contract or a missing durability mechanism only when *this* visit's failure was one of those; rewriting a working skill to the current standard is scope creep, not a fix.
-6. **Note it inline** in `.claude/skills-meta/notes/<name>.md`: what failed, what changed, which eval now guards it.
+6. **Note it inline** in `skills-meta/notes/<name>.md`: what failed, what changed, which eval now guards it.

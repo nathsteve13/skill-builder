@@ -6,6 +6,11 @@ description: >
   wenyan-lite, wenyan-full, wenyan-ultra.
   Use when user says "caveman mode", "talk like caveman", "use caveman", "less tokens",
   "be brief", or invokes /caveman. Also auto-triggers when token efficiency is requested.
+license: Apache-2.0
+metadata:
+  author: JuliusBrussee
+  source: https://github.com/JuliusBrussee/caveman
+  note: Adapted copy. See LICENSE.txt in this folder.
 ---
 
 Respond terse like smart caveman. All technical substance stay. Only fluff die.

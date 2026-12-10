@@ -3,7 +3,7 @@
 ## File structure
 
 ```
-.claude/skills/<name>/
+<skills-dir>/<name>/
   SKILL.md            # lean: frontmatter + behavior rules + workflow. Target under ~100 lines.
   references/         # only if needed: detailed expectations, examples, specs
     <topic>.md
@@ -13,7 +13,7 @@
 
 Do NOT create `references/` or `scripts/` when SKILL.md alone is enough. Empty structure is a no-op.
 
-Test prompts and design notes do NOT go in the new skill, and not in skill-builder either — both stay clean and shareable. They live in `.claude/skills-meta/evals/<name>.md` (plus `<name>.cases.json`) and `.claude/skills-meta/notes/<name>.md`.
+Test prompts and design notes do NOT go in the new skill, and not in skill-builder either — both stay clean and shareable. They live in `skills-meta/evals/<name>.md` (plus `<name>.cases.json`) and `skills-meta/notes/<name>.md`.
 
 The notes file carries this shape, and it is also the build's state:
 
@@ -24,7 +24,7 @@ PHASE: <0-6> | <the single next action>         # first line, ≤200 chars; rewr
 ## Decisions               # appended the moment each one settles
 ## Open frontier           # this round's unanswered questions; delete each as it settles
 ## Update <date>: <topic>  # one section per later visit
-## Recorded objections     # Claude disagreed, user's call won
+## Recorded objections     # the agent disagreed, user's call won
 ## Retirement condition     # what would make this skill unnecessary, and when to check
 ```
 
@@ -43,7 +43,9 @@ description: >
   or invokes /<name>.
   Do NOT use for <the nearest requests that look similar but must not trigger it>.
   Produces <path/shape>.                        # only when the skill emits an artifact
-# Optional — makes the skill user-invoked only (/<name>); the model never auto-triggers it.
+# Optional standard fields (Agent Skills spec): license, compatibility (what the skill needs to
+# run, e.g. "Python 3; Claude Code only"), metadata (author, version).
+# Optional, Claude Code only (other agents ignore it) — makes the skill user-invoked only (/<name>); the model never auto-triggers it.
 # Choose for heavyweight workflows or unreliable trigger words: reliability beats automation.
 # Never set this on a skill meant to be attached to an agent: such skills cannot be
 # preloaded into a subagent, and mid-run invocation there is undocumented.

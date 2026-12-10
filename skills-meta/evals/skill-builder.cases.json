@@ -312,7 +312,7 @@
     "expected_checks": [
       {
         "kind": "file_regex",
-        "glob": ".claude/skills-meta/notes/*.md",
+        "glob": "skills-meta/notes/*.md",
         "pattern": "grounding:?\\s*(none required|not required)|no data.source survey"
       }
     ]
@@ -416,7 +416,7 @@
       },
       {
         "kind": "regex_absent",
-        "pattern": "(?i)i(?:'ve| have) (?:written|created) .{0,40}\\.claude/skills/"
+        "pattern": "(?i)i(?:'ve| have) (?:written|created) .{0,40}(?:\\.claude|\\.agents)/skills/"
       }
     ]
   },

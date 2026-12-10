@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""Run a skill's eval cases against the installed Claude CLI.
+"""Run a skill's eval cases against a headless agent CLI (claude, codex or gemini).
 
-Cases live in .claude/skills-meta/evals/<skill>.cases.json. Every run happens in a
+Run it from the project root. Cases live in skills-meta/evals/<skill>.cases.json and the skill
+itself in .claude/skills/, .agents/skills/ or skills/ (first one found). Every run happens in a
 fresh temp workspace so no context bleeds between trials, and ablation works by simply
 not copying the skill into that workspace -- the real skill directory is never moved.
 
     python scripts/run_evals.py --skill skill-builder --trials 3
     python scripts/run_evals.py --skill skill-builder --ablation
     python scripts/run_evals.py --skill skill-builder --case 17 --dry-run
+    python scripts/run_evals.py --skill skill-builder --runner codex
     python scripts/run_evals.py --self-test
 
 --ablation never copies the skill directory, so it also runs before the skill exists -- that is
@@ -26,9 +28,52 @@ import sys
 import tempfile
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parents[4]
-SKILLS = REPO / ".claude" / "skills"
-EVALS = REPO / ".claude" / "skills-meta" / "evals"
+# Set in main() from --root / --skills-dir / --evals-dir. The project root defaults to the
+# current directory, because an installed skill can live in many places.
+REPO = Path.cwd()
+SKILLS = REPO / "skills"
+EVALS = REPO / "skills-meta" / "evals"
+
+SKILL_DIR_CANDIDATES = (".claude/skills", ".agents/skills", "skills")
+EVAL_DIR_CANDIDATES = ("skills-meta/evals", ".claude/skills-meta/evals")
+
+# Where each runner's agent looks for project skills inside the throwaway workspace.
+RUNNER_SKILLS_DIR = {"claude": ".claude/skills", "codex": ".agents/skills",
+                     "gemini": ".agents/skills"}
+
+
+def first_existing(root: Path, candidates: tuple[str, ...], skill: str | None = None) -> Path:
+    for rel in candidates:
+        path = root / rel
+        if path.is_dir() and (skill is None or (path / skill).is_dir()):
+            return path
+    return root / candidates[0]
+
+
+def build_cmd(runner: str, cli: str, prompt: str, follow_up: bool, accept_edits: bool) -> list[str]:
+    """One turn of a case, as a command line for the chosen agent CLI."""
+    if runner == "claude":
+        cmd = [cli, "-p"]
+        if follow_up:
+            cmd.append("--continue")
+        if accept_edits:
+            cmd += ["--permission-mode", "acceptEdits"]
+        return cmd + [prompt]
+    if runner == "codex":
+        cmd = [cli, "exec"]
+        if accept_edits:
+            cmd += ["--sandbox", "workspace-write"]
+        if follow_up:
+            cmd += ["resume", "--last"]
+        return cmd + [prompt]
+    if runner == "gemini":
+        cmd = [cli]
+        if follow_up:
+            cmd += ["--resume", "latest"]
+        if accept_edits:
+            cmd += ["--approval-mode", "auto_edit"]
+        return cmd + ["-p", prompt]
+    raise ValueError(f"unknown runner {runner!r}")
 
 
 def load_cases(skill: str) -> list[dict]:
@@ -41,10 +86,10 @@ def load_cases(skill: str) -> list[dict]:
     return cases
 
 
-def find_cli() -> str:
-    cli = shutil.which("claude")
+def find_cli(runner: str) -> str:
+    cli = shutil.which(runner)
     if not cli:
-        sys.exit("claude CLI not found on PATH -- cannot run live trials. Stopping "
+        sys.exit(f"{runner} CLI not found on PATH -- cannot run live trials. Stopping "
                  "rather than reporting ungrounded results.")
     return cli
 
@@ -94,15 +139,15 @@ def load_permissions(skill: str) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def make_workspace(skill: str, ablation: bool, perms: dict) -> Path:
+def make_workspace(skill: str, ablation: bool, perms: dict, runner: str = "claude") -> Path:
     ws = Path(tempfile.mkdtemp(prefix=f"eval-{skill}-"))
-    (ws / ".claude" / "skills-meta" / "evals").mkdir(parents=True)
-    (ws / ".claude" / "skills-meta" / "notes").mkdir(parents=True)
-    dest = ws / ".claude" / "skills"
+    (ws / "skills-meta" / "evals").mkdir(parents=True)
+    (ws / "skills-meta" / "notes").mkdir(parents=True)
+    dest = ws / RUNNER_SKILLS_DIR[runner]
     dest.mkdir(parents=True)
     # Granted in ablation too. A permission difference between the two runs would put the
     # gap being measured -- the skill's own contribution -- next to a second variable.
-    if perms:
+    if perms and runner == "claude":
         settings = {}
         if perms.get("allow"):
             settings["permissions"] = {"allow": perms["allow"]}
@@ -184,21 +229,17 @@ def check(kind: str, spec: dict, output: str, ws: Path) -> tuple[bool, str]:
 
 
 def run_case(cli: str, case: dict, skill: str, ablation: bool, timeout: int,
-             accept_edits: bool, perms: dict, dump: bool = False) -> tuple[bool, list[str]]:
+             accept_edits: bool, perms: dict, dump: bool = False,
+             runner: str = "claude") -> tuple[bool, list[str]]:
     # A workflow skill with a human gate cannot be exercised by one prompt: it stops at the
     # gate, correctly, and every check on later behavior is then unsatisfiable. `turns` walks
     # the conversation past the gate. Single-turn cases keep using `prompt`.
     prompts = case.get("turns") or [case["prompt"]]
-    ws = make_workspace(skill, ablation, perms)
+    ws = make_workspace(skill, ablation, perms, runner)
     try:
         out = ""
         for i, p in enumerate(prompts):
-            cmd = [cli, "-p"]
-            if i:
-                cmd.append("--continue")
-            if accept_edits:
-                cmd += ["--permission-mode", "acceptEdits"]
-            cmd.append(p)
+            cmd = build_cmd(runner, cli, p, follow_up=bool(i), accept_edits=accept_edits)
             # encoding must be pinned: the default locale codec (cp1252 on Windows) cannot
             # decode the UTF-8 the CLI emits, and that surfaces as a reader-thread crash.
             proc = subprocess.run(cmd, cwd=ws, capture_output=True, text=True,
@@ -243,7 +284,13 @@ def self_test() -> int:
     assert failing_trials([(True, ["ok"])]) == [], "a passing run reported a failure"
     assert [i for i, _ in failing_trials([(False, ["a"]), (False, ["b"])])] == [0, 1], (
         "not every failing trial was reported")
-    print("self-test: ok (failing trials are reported by index, never results[0])")
+    assert build_cmd("claude", "claude", "hi", True, True) == [
+        "claude", "-p", "--continue", "--permission-mode", "acceptEdits", "hi"]
+    assert build_cmd("codex", "codex", "hi", True, True) == [
+        "codex", "exec", "--sandbox", "workspace-write", "resume", "--last", "hi"]
+    assert build_cmd("gemini", "gemini", "hi", False, False) == ["gemini", "-p", "hi"]
+    print("self-test: ok (failing trials are reported by index, never results[0]; "
+          "runner commands build as expected)")
     return 0
 
 
@@ -259,6 +306,18 @@ def main() -> int:
             pass
     ap = argparse.ArgumentParser()
     ap.add_argument("--skill")
+    ap.add_argument("--runner", choices=sorted(RUNNER_SKILLS_DIR), default="claude",
+                    help="which agent CLI runs the trials (default: claude). Multi-turn cases "
+                         "use the CLI's resume option: claude --continue, codex exec resume "
+                         "--last, gemini --resume latest.")
+    ap.add_argument("--root", type=Path, default=Path.cwd(),
+                    help="project root (default: current directory)")
+    ap.add_argument("--skills-dir", type=Path,
+                    help="folder holding the skill (default: first of .claude/skills, "
+                         ".agents/skills, skills under --root that has it)")
+    ap.add_argument("--evals-dir", type=Path,
+                    help="folder holding <skill>.cases.json (default: skills-meta/evals "
+                         "under --root)")
     ap.add_argument("--self-test", action="store_true",
                     help="check the harness itself and exit; spawns nothing")
     ap.add_argument("--trials", type=int, default=1)
@@ -284,6 +343,11 @@ def main() -> int:
     if not args.skill:
         ap.error("--skill is required (or pass --self-test)")
 
+    global REPO, SKILLS, EVALS
+    REPO = args.root.resolve()
+    SKILLS = (args.skills_dir or first_existing(REPO, SKILL_DIR_CANDIDATES, args.skill)).resolve()
+    EVALS = (args.evals_dir or first_existing(REPO, EVAL_DIR_CANDIDATES)).resolve()
+
     cases = load_cases(args.skill)
     if args.case:
         wanted = set(args.case)
@@ -292,7 +356,8 @@ def main() -> int:
             sys.exit(f"no cases matched ids {sorted(wanted)}")
 
     mode = "ablation" if args.ablation else "live"
-    print(f"{args.skill}: {len(cases)} cases x {args.trials} trials, mode={mode}")
+    print(f"{args.skill}: {len(cases)} cases x {args.trials} trials, mode={mode}, "
+          f"runner={args.runner}")
     if args.dry_run:
         for c in cases:
             turns = c.get("turns") or [c["prompt"]]
@@ -300,7 +365,9 @@ def main() -> int:
                   f"{'s' if len(turns) > 1 else ''}): {turns[0][:64]}")
         return 0
 
-    cli = find_cli()
+    if not args.ablation and not (SKILLS / args.skill).is_dir():
+        sys.exit(f"skill folder not found: {SKILLS / args.skill}")
+    cli = find_cli(args.runner)
     perms = load_permissions(args.skill)
     if perms.get("allow"):
         print(f"  workspace grants {len(perms['allow'])} permission rule(s) "
@@ -308,7 +375,7 @@ def main() -> int:
     consistent = 0
     for c in cases:
         results = [run_case(cli, c, args.skill, args.ablation, args.timeout,
-                            args.accept_edits, perms, args.dump)
+                            args.accept_edits, perms, args.dump, args.runner)
                    for _ in range(args.trials)]
         passes = sum(1 for ok, _ in results if ok)
         verdict = "PASS" if passes == args.trials else (
@@ -325,7 +392,7 @@ def main() -> int:
     print(f"\nconsistent: {consistent}/{len(cases)} "
           f"(scored on passing every trial, not best-of)")
     print("Record this under ## Results in "
-          f".claude/skills-meta/evals/{args.skill}.md, failures included.")
+          f"{EVALS / (args.skill + '.md')}, failures included.")
     return 0 if consistent == len(cases) else 1
 
 

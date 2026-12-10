@@ -1,0 +1,32 @@
+{
+  "name": "nathsteve13-skills",
+  "owner": {
+    "name": "nathsteve13"
+  },
+  "metadata": {
+    "description": "Skills for building and testing agent skills and agent workflows"
+  },
+  "plugins": [
+    {
+      "name": "skill-builder",
+      "source": "./",
+      "strict": false,
+      "description": "Design, build and test a new agent skill by talking it through first",
+      "skills": ["./skills/skill-builder"]
+    },
+    {
+      "name": "agent-builder",
+      "source": "./",
+      "strict": false,
+      "description": "Turn a workflow spec into Claude Code agents with an orchestrator",
+      "skills": ["./skills/agent-builder"]
+    },
+    {
+      "name": "caveman",
+      "source": "./",
+      "strict": false,
+      "description": "Very short answers to save tokens (adapted from JuliusBrussee/caveman)",
+      "skills": ["./skills/caveman"]
+    }
+  ]
+}

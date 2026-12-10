@@ -1,6 +1,6 @@
 # How to test a new skill
 
-Testing happens in Phase 5, after building. The cases live in `.claude/skills-meta/evals/<name>.cases.json` and their human record in `.claude/skills-meta/evals/<name>.md` — outside every skill folder, so skills stay clean and shareable while skill-builder can still re-test any skill later (regression and retirement checks). Exception: when a skill is published outside this repo, copy its eval set into the skill (`<skill>/evals.md`) so it ships with its proof; the master copy stays in skills-meta.
+Testing happens in Phase 5, after building. The cases live in `skills-meta/evals/<name>.cases.json` and their human record in `skills-meta/evals/<name>.md` — outside every skill folder, so skills stay clean and shareable while skill-builder can still re-test any skill later (regression and retirement checks). Exception: when a skill is published outside this repo, copy its eval set into the skill (`<skill>/evals.md`) so it ships with its proof; the master copy stays in skills-meta.
 
 ## Before the build — the pre-build ablation gate
 
@@ -12,7 +12,7 @@ Runs in **Phase 1, before any skill file is written**. Reasoning about what the 
 4. Run each **once**, unaided:
 
 ```powershell
-python .claude/skills/skill-builder/scripts/run_evals.py --skill <name> --ablation --case 1 --case 2 --dump
+python <skills-dir>/skill-builder/scripts/run_evals.py --skill <name> --ablation --case 1 --case 2 --dump
 ```
 
 `--ablation` never copies the skill directory, so this runs before the skill exists.
@@ -73,7 +73,7 @@ Two files. `evals/<name>.cases.json` holds the runnable cases:
 ```markdown
 # Evals: <name>
 
-Cases live in `<name>.cases.json`. Run: `python .claude/skills/skill-builder/scripts/run_evals.py --skill <name> --trials 3`
+Cases live in `<name>.cases.json`. Run: `python <skills-dir>/skill-builder/scripts/run_evals.py --skill <name> --trials 3`
 
 ## Results
 | Date | Mode | Pass | Notes |
@@ -112,7 +112,7 @@ Trigger review cannot reach a `contract` or `resume` case. A judgment made from 
 **Live trials** are therefore required for every `contract` and `resume` case. Run each prompt in a fresh session so no context bleeds between runs:
 
 ```powershell
-python .claude/skills/skill-builder/scripts/run_evals.py --skill <name> --trials 3
+python <skills-dir>/skill-builder/scripts/run_evals.py --skill <name> --trials 3
 ```
 
 **A skill with a human gate needs more than one turn.** A skill whose workflow says "do not continue until the user confirms" will stop at that gate on a single `-p` prompt — correctly — so every check on later behavior becomes unsatisfiable, and the case fails while the skill is working exactly as written. Give such cases a list of turns that walks past each gate, and drive the later turns with `--continue`. Before believing any failure on a gated skill, confirm the run actually reached the phase the check is about.
