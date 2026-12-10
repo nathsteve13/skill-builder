@@ -1,11 +1,17 @@
 # Changelog
 
+## 1.1.0 (2026-12-11)
+
+- Renamed the repo from `skill-builder` to `skill-collection`.
+- Removed the caveman skill. It was written by someone else, so it does not belong in my collection.
+- Updated the README for the two skills I have now, with a usage section for agent-builder.
+
 ## 1.0.0 (2026-12-11)
 
 - Moved all skills from `.claude/skills/` to `skills/`, so any agent can find and install them.
 - Added install steps for `npx skills`, the Claude Code plugin marketplace, and manual copy.
 - Added `.claude-plugin/marketplace.json`.
-- Added an MIT license. caveman keeps its original Apache-2.0 license and now credits its author.
+- Added an MIT license.
 - skill-builder now writes new skills into the skills folder of the agent you use, and keeps test cases and notes in `skills-meta/` at the project root.
 - `run_evals.py` can run tests with Claude Code, Codex or Gemini CLI (`--runner`).
 - `references/data-sources.md` is now a template. My own version moved to `skills-meta/data-sources.md`.
