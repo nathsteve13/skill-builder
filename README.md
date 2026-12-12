@@ -14,6 +14,7 @@ Each skill is a folder with a `SKILL.md` file. This is the open [Agent Skills](h
 |---|---|---|
 | [skill-builder](skills/skill-builder) | Helps you design, build and test a new skill. It asks you questions first, checks your idea, and only writes files after you agree. | Any agent |
 | [agent-builder](skills/agent-builder) | Turns a workflow spec into a set of agents, with an orchestrator that runs them in order. | Claude Code only |
+| [context-anatomy](skills/context-anatomy) | Turns one part of your real system (its agents, scripts, stores and runs) into a playable isometric page that explains it step by step, with every number read from your files. | Any agent (needs Node 18+) |
 
 I will add more skills here over time.
 
@@ -44,6 +45,7 @@ Run these inside Claude Code:
 /plugin marketplace add nathsteve13/skill-collection
 /plugin install skill-builder@nathsteve13-skills
 /plugin install agent-builder@nathsteve13-skills
+/plugin install context-anatomy@nathsteve13-skills
 ```
 
 ### Option 3: copy the folder
@@ -120,12 +122,36 @@ It only works in Claude Code, because it writes Claude Code subagents into `.cla
 
 Full guide: [docs/agent-builder.md](docs/agent-builder.md)
 
+## context-anatomy
+
+Start it with `/context-anatomy`, or just say what you want:
+
+```
+/context-anatomy
+"make a visualization of my backtest pipeline so I can understand it"
+"show me step by step how a failed prediction makes the learner run"
+"add the review agent to the pipeline visualization"
+```
+
+It reads your system's files (it never connects to a database or a service) and builds one standalone `index.html`:
+
+1. **Your system becomes a machine.** Agents are people at desks, scripts are machines, stores are cabinets. One real case travels through it as a card.
+2. **You play it.** A Story timeline you can play, pause and drag. Every step opens a sidebar with a small picture you can press, the technical part, the real values of the case, and the `file:line` to check.
+3. **Every number is true.** Each number is re-read from its source file before it goes on the page, and the page is checked by scripts: 16 feature checks and 1 number check.
+
+It is mostly scripts, not prompt, so a smaller model builds the same page as a bigger one. You answer in two places: which real case to follow, and whether you approve the plan. Nothing is drawn before you say yes.
+
+It needs Node.js 18 or newer, and Chrome or Chromium for the last check.
+
+Full guide, with every workflow and script: [docs/context-anatomy.md](docs/context-anatomy.md)
+
 ## Repository layout
 
 ```
 skills/                  the skills (this is what people install)
   skill-builder/
   agent-builder/
+  context-anatomy/
 skills-meta/             test cases and build notes (not installed with the skills)
   evals/                 test cases for each skill and their results
   notes/                 design notes from each build

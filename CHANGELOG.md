@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0 (2026-12-12)
+
+- Added the context-anatomy skill. It turns one part of a real system into a playable isometric page, from the system's own files, with every number checked against its source.
+- Added the full guide [docs/context-anatomy.md](docs/context-anatomy.md): every workflow, script, stage, check and stop reason.
+- Added context-anatomy to `.claude-plugin/marketplace.json` and to the README.
+
 ## 1.1.0 (2026-12-11)
 
 - Renamed the repo from `skill-builder` to `skill-collection`.

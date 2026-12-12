@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title><!--CA:TITLE_TEXT--></title>
+<style>/*CA:CSS*/</style>
+<script src="<!--CA:GSAP_URL-->"></script>
+</head>
+<body>
+<div id="app" class="iso">
+  <header id="hud" class="hud">
+    <div class="hudl"><h1 id="hTitle"><!--CA:TITLE--></h1> <span class="case" id="hCase"><!--CA:CASE--></span></div>
+    <div class="hudr"><span id="mode" class="mode"></span></div>
+  </header>
+  <main id="stage" class="stage" aria-label="The machine. Drag to move, wheel or pinch to zoom, click a part to read about it.">
+<!--CA:STAGE-->
+    <div class="zoomk" id="zoomk" role="group" aria-label="Zoom">
+      <button type="button" id="zOut" aria-label="Zoom out">&minus;</button>
+      <button type="button" id="zFit" aria-label="Fit the whole machine">Fit</button>
+      <button type="button" id="zIn" aria-label="Zoom in">+</button>
+    </div>
+    <div class="hint" id="hint">Drag to move. Wheel or pinch to zoom. Click a part.</div>
+  </main>
+  <footer id="sbar" class="sbar">
+    <div class="stitle"><span id="stN"></span><span id="stT"></span></div>
+    <div class="srow">
+      <div class="sbtns">
+        <button type="button" id="stPrev" aria-label="Previous step">&#9664;</button>
+        <button type="button" id="stPlay" class="splay" aria-label="Play">&#9654; <span>Play</span></button>
+        <button type="button" id="stNext" aria-label="Next step">&#9654;</button>
+      </div>
+      <div class="scrub"><input id="scrub" type="range" min="0" max="10000" step="1" value="0" aria-label="Story position"><div class="sticks" id="stTicks"></div></div>
+      <div class="sopt">
+        <label class="thru"><input type="checkbox" id="stThru"> Play through</label>
+        <div class="speeds" role="group" aria-label="Speed">
+          <button type="button" data-sp="0.5" aria-pressed="false">Slow</button><button type="button" data-sp="1" aria-pressed="true">Normal</button><button type="button" data-sp="2" aria-pressed="false">Fast</button>
+        </div>
+      </div>
+    </div>
+  </footer>
+  <aside id="side" class="side" aria-label="Explanation">
+    <div class="sidegrip"><button type="button" id="sideMin" class="sidemin" aria-label="Make the panel small">&#8964;</button><button type="button" id="sideX" class="sidex" aria-label="Close the panel">Close</button></div>
+    <div id="sideBody"></div>
+  </aside>
+  <section id="bd" class="bd" hidden aria-label="Break-down view">
+    <div class="bdhead"><button type="button" id="bdBack">&#8592; Back to machine</button><b id="bdT"></b><button type="button" id="bdRe" data-to="home">Reassemble</button><span class="bdh">Drag a part. Drop it on the tray, or click it, to read about it.</span></div>
+    <div class="bdscroll"><svg id="bdS" class="iso-svg bdsvg" role="group" aria-label="Parts"><g id="bdTray"><rect id="bdTrayR" class="bdtray" x="0" y="0" width="160" height="44" rx="10"/><text class="bdtrayt" x="80" y="27" text-anchor="middle">drop here to read</text></g><g id="bdParts"></g></svg></div>
+  </section>
+</div>
+<script id="ca-data" type="application/json">/*CA:DATA*/</script>
+<script>/*CA:JS*/</script>
+</body>
+</html>

@@ -4,7 +4,7 @@
     "name": "nathsteve13"
   },
   "metadata": {
-    "description": "Skills for building and testing agent skills and agent workflows"
+    "description": "Skills for building, testing and explaining agent skills and agent workflows"
   },
   "plugins": [
     {
@@ -23,6 +23,15 @@
       "description": "Turn a workflow spec into Claude Code agents with an orchestrator",
       "skills": [
         "./skills/agent-builder"
+      ]
+    },
+    {
+      "name": "context-anatomy",
+      "source": "./",
+      "strict": false,
+      "description": "Turn a real system's own files into a playable isometric page that explains how it works, step by step",
+      "skills": [
+        "./skills/context-anatomy"
       ]
     }
   ]
